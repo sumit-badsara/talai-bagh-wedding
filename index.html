@@ -879,20 +879,17 @@
   /* cover / envelope */
   var cover=document.getElementById("cover"), seal=document.getElementById("seal"), skip=document.getElementById("skip");
   /* ── bottom music player ──
-     Add songs below. Drop the files in a "songs/" folder beside this page
-     (e.g. songs/1.mp3) and set each title / artist. Up to ~10 works well.
+     To add a song: drop the .mp3 into the songs/ folder, then add a line below
+     with its title, artist and file path. The order here is the play order.
      Missing files are skipped, and the bar only appears once a song plays. */
   var PLAYLIST=[
-    {title:"Track 1",  artist:"", src:"songs/1.mp3"},
-    {title:"Track 2",  artist:"", src:"songs/2.mp3"},
-    {title:"Track 3",  artist:"", src:"songs/3.mp3"},
-    {title:"Track 4",  artist:"", src:"songs/4.mp3"},
-    {title:"Track 5",  artist:"", src:"songs/5.mp3"},
-    {title:"Track 6",  artist:"", src:"songs/6.mp3"},
-    {title:"Track 7",  artist:"", src:"songs/7.mp3"},
-    {title:"Track 8",  artist:"", src:"songs/8.mp3"},
-    {title:"Track 9",  artist:"", src:"songs/9.mp3"},
-    {title:"Track 10", artist:"", src:"songs/10.mp3"}
+    {title:"Sajan Sajan (Remix)",    artist:"Abhishek Mehra",            src:"songs/sajan-sajan-remix.mp3"},
+    {title:"Mehndi Hai Rachnewali",  artist:"Alka Yagnik",               src:"songs/mehndi-hai-rachnewali.mp3"},
+    {title:"Hum Pyar Hain Tumhare",  artist:"Kumar Sanu · Alka Yagnik",  src:"songs/hum-pyar-hain-tumhare.mp3"},
+    {title:"Aaj Kehna Zaroori Hai",  artist:"Udit Narayan · Alka Yagnik", src:"songs/aaj-kehna-zaroori-hai.mp3"},
+    {title:"Chunnari Chunnari",      artist:"Abhijeet · Anuradha Sriram", src:"songs/chunnari-chunnari.mp3"},
+    {title:"Chunari Chunari (Remix)",artist:"Abhijeet · Anuradha Sriram", src:"songs/chunari-chunari-remix.mp3"},
+    {title:"Tujhko Hi Dulhan",       artist:"Sonu Nigam · Alka Yagnik",   src:"songs/tujhko-hi-dulhan.mp3"}
   ];
   var player=(function(){
     var el=document.getElementById("player"), aud=document.getElementById("aud");
