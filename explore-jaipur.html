@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore Jaipur · Pratibha &amp; Sumit</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="A little guide to Jaipur for our wedding guests — forts, palaces and temples to see, famous food to try, and the best bazaars to shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap">
+<script>(function(){try{var t=localStorage.getItem("supra-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<style>
+  :root {
+    --paper:#f8f2e8; --paper-2:#fffcf6; --paper-3:#efe5d3; --paper-4:#f2ead9;
+    --ink:#574642; --ink-soft:#8c7870;
+    --rose:#795b57; --rose-deep:#4e3a37;
+    --gold:#856b3a; --gold-soft:#b8955a; --gold-pale:#d9bd83;
+    --sage:#7e9472; --sage-deep:#475641;
+    --blush:#e9c9c1; --pink:#c98f93; --plum:#64485c;
+    --line:rgba(121,91,87,.22); --border:#e5d8c2; --hair:rgba(121,91,87,.14);
+    --shadow:rgba(78,58,55,.16); --shadow-strong:rgba(78,58,55,.28);
+    --maxw:1080px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper:#05060d; --paper-2:#0b0d18; --paper-3:#121527; --paper-4:#0a0c16;
+      --ink:#e9e6f2; --ink-soft:#a9a7c0;
+      --rose:#e3c3d2; --rose-deep:#f0d9e4;
+      --gold:#e0bd73; --gold-soft:#caa35f; --gold-pale:#ecd091;
+      --sage:#9db38f; --sage-deep:#8aa7b0;
+      --blush:#3a2d44; --pink:#d9a7c0; --plum:#b58aa6;
+      --line:rgba(236,208,145,.24); --border:#262238; --hair:rgba(236,208,145,.13);
+      --shadow:rgba(0,0,0,.6); --shadow-strong:rgba(0,0,0,.75);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper:#211719; --paper-2:#2b1f21; --paper-3:#352629; --paper-4:#2f2224;
+    --ink:#ecddd3; --ink-soft:#bda79d;
+    --rose:#d9b2aa; --rose-deep:#eecfc6;
+    --gold:#d3ab65; --gold-soft:#c79a57; --gold-pale:#e2c585;
+    --sage:#9db38f; --sage-deep:#7e9472;
+    --blush:#8a6a6a; --pink:#c98f93; --plum:#b58aa6;
+    --line:rgba(226,197,133,.22); --border:#4a3634; --hair:rgba(226,197,133,.14);
+    --shadow:rgba(0,0,0,.44); --shadow-strong:rgba(0,0,0,.6);
+  }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Manrope",system-ui,sans-serif; font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+
+  .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    gap:14px; padding:12px clamp(16px,4vw,32px);
+    background:color-mix(in srgb, var(--paper-2) 86%, transparent); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hair); }
+  .back { display:inline-flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink-soft);
+    font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; font-weight:600; transition:color .2s; }
+  .back:hover { color:var(--rose); }
+  .back svg { width:16px; height:16px; }
+  .brand { font-family:"Playfair Display",serif; font-style:italic; font-size:1.05rem; color:var(--rose); }
+  .theme-btn { width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--paper);
+    color:var(--gold); display:grid; place-items:center; cursor:pointer; transition:background .2s, transform .2s; }
+  .theme-btn:hover { background:var(--paper-3); transform:translateY(-1px); }
+  .theme-btn svg { width:18px; height:18px; }
+  .theme-btn .moon { display:none; }
+  :root[data-theme="dark"] .theme-btn .sun, :root:not([data-theme="light"]) .theme-btn .sun { display:block; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .theme-btn .sun{display:none;} :root:not([data-theme="light"]) .theme-btn .moon{display:block;} }
+  :root[data-theme="dark"] .theme-btn .sun{display:none;} :root[data-theme="dark"] .theme-btn .moon{display:block;}
+  :root[data-theme="light"] .theme-btn .sun{display:block;} :root[data-theme="light"] .theme-btn .moon{display:none;}
+
+  .wrap { max-width:var(--maxw); margin:0 auto; padding-inline:clamp(16px,4vw,32px); }
+  .eyebrow { font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+
+  .hero { text-align:center; padding:clamp(40px,7vw,78px) 0 clamp(26px,4vw,40px); }
+  .hero .display { font-family:"Playfair Display",serif; font-style:italic; font-weight:600;
+    font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.02; color:var(--rose); margin:12px 0 0; }
+  .hero p.lede { max-width:46ch; margin:16px auto 0; color:var(--ink-soft); font-size:1.02rem; }
+
+  section.block { padding:clamp(26px,4vw,44px) 0; }
+  .sec-head { margin-bottom:22px; }
+  .sec-head h2 { font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500;
+    font-size:clamp(1.8rem,4.6vw,2.5rem); color:var(--ink); margin:4px 0 0; }
+  .sec-head p { color:var(--ink-soft); margin:6px 0 0; font-size:.95rem; }
+
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); }
+  .card { background:var(--paper-2); border:1px solid var(--hair); border-radius:15px; padding:18px 18px 16px;
+    box-shadow:0 18px 36px -28px var(--shadow); transition:transform .18s ease, box-shadow .25s ease, border-color .25s ease; }
+  .card:hover { transform:translateY(-3px); box-shadow:0 26px 46px -26px var(--shadow-strong); border-color:var(--line); }
+  .tag { display:inline-block; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700;
+    color:var(--gold); background:color-mix(in srgb, var(--gold) 14%, transparent); border-radius:999px; padding:3px 9px; }
+  .card h3 { font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600; color:var(--rose);
+    font-size:1.42rem; margin:11px 0 6px; line-height:1.15; }
+  .card p { margin:0; color:var(--ink-soft); font-size:.9rem; line-height:1.55; }
+  .where { margin-top:10px; display:flex; align-items:flex-start; gap:7px; color:var(--sage-deep);
+    font-size:.82rem; font-weight:500; }
+  .where svg { width:14px; height:14px; margin-top:2px; flex:none; color:var(--gold); }
+
+  .tip { margin-top:16px; padding:14px 16px; border-left:3px solid var(--gold-soft);
+    background:color-mix(in srgb, var(--gold) 8%, transparent); border-radius:0 10px 10px 0;
+    color:var(--ink-soft); font-size:.9rem; }
+
+  .foot { text-align:center; padding:clamp(34px,6vw,60px) 0 clamp(44px,7vw,70px); border-top:1px solid var(--hair);
+    margin-top:24px; }
+  .foot p { color:var(--ink-soft); margin:0 0 18px; font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.3rem; }
+  .btn { display:inline-flex; align-items:center; gap:9px; text-decoration:none; cursor:pointer;
+    font-family:"Manrope",sans-serif; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; font-weight:600;
+    padding:14px 26px; border-radius:999px; background:var(--rose); color:#fff; border:1px solid transparent;
+    transition:background .2s, transform .2s; }
+  .btn:hover { background:var(--rose-deep); transform:translateY(-2px); }
+  .btn svg { width:16px; height:16px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Back to invitation</a>
+  <span class="brand">Pratibha &amp; Sumit</span>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light / dark">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/></svg>
+  </button>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">A little guide for our guests</p>
+    <h1 class="display">Explore Jaipur</h1>
+    <p class="lede">The Pink City is yours to wander between the celebrations. Talai Bagh sits on Amer Road, so many of these forts, palaces and temples are a short drive away. Here are a few of our favourites — and where to eat and shop.</p>
+  </div>
+</header>
+
+<main>
+  <!-- PLACES -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">See</p>
+        <h2>Places to see</h2>
+        <p>Forts on the hills, palaces in the old city, and temples that come alive at aarti.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="tag">Palace</span><h3>Hawa Mahal</h3><p>The five-storey "Palace of Winds" and its honeycomb of 953 pink windows. Loveliest in the morning light.</p></div>
+        <div class="card"><span class="tag">Fort</span><h3>Amer Fort</h3><p>A hilltop fort-palace of mirrored halls and long ramparts, 11 km north on the Amer Road. Give it half a day.</p></div>
+        <div class="card"><span class="tag">Palace</span><h3>Jal Mahal</h3><p>The "Water Palace" seeming to float on Man Sagar Lake — a classic photo stop on the way to Amer.</p></div>
+        <div class="card"><span class="tag">Palace</span><h3>City Palace</h3><p>The royal residence at the heart of the old city — courtyards, costumes and the painted Pitam Niwas gates.</p></div>
+        <div class="card"><span class="tag">Heritage</span><h3>Jantar Mantar</h3><p>An 18th-century observatory of giant stone instruments, including the world's largest sundial. A UNESCO site.</p></div>
+        <div class="card"><span class="tag">Fort</span><h3>Nahargarh Fort</h3><p>Ramparts set above the city, with the finest sunset view over the whole of Jaipur.</p></div>
+        <div class="card"><span class="tag">Temple</span><h3>Govind Dev Ji</h3><p>Jaipur's beloved Radha-Krishna temple in the City Palace gardens; the aarti draws a joyful crowd.</p></div>
+        <div class="card"><span class="tag">Temple</span><h3>Khole Ke Hanuman Ji</h3><p>A lively hillside Hanuman temple on the city's edge — local, warm and worth the short trip.</p></div>
+        <div class="card"><span class="tag">Temple</span><h3>Birla Mandir</h3><p>A luminous white-marble Lakshmi-Narayan temple, especially beautiful after dark.</p></div>
+        <div class="card"><span class="tag">Landmark</span><h3>Patrika Gate</h3><p>The most colourful gateway in the city — hand-painted arches that were practically made for photographs.</p></div>
+        <div class="card"><span class="tag">Museum</span><h3>Albert Hall</h3><p>Rajasthan's oldest museum, an Indo-Saracenic landmark that glows golden under the evening lights.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Eat</p>
+        <h2>Food to try</h2>
+        <p>Jaipur's street food and sweets are legendary. A few to seek out — and where they're done best.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Pyaaz Kachori</h3><p>Flaky, spiced onion kachori — the city's most famous snack.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Rawat Mishthan Bhandar, Station Road</p></div>
+        <div class="card"><h3>Dal Baati Churma</h3><p>Rajasthan's signature plate — baked wheat baatis, dal and sweet churma.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Any traditional thali house</p></div>
+        <div class="card"><h3>Ghewar</h3><p>A disc of honeycombed, syrup-soaked sweetness, crowned with rabri.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>LMB (Laxmi Misthan Bhandar), Johari Bazaar</p></div>
+        <div class="card"><h3>Lassi</h3><p>Thick, creamy and served in a clay kulhad.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Lassiwala, MI Road (look for the original)</p></div>
+        <div class="card"><h3>Mawa Kachori</h3><p>A sweet cousin of the kachori, filled with mawa and dipped in syrup.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Sweet shops across the old city</p></div>
+        <div class="card"><h3>Mirchi Bada</h3><p>A big green chilli, battered and fried — Jaipur's favourite tea-time bite.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Street stalls near Bapu Bazaar</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Shop</p>
+        <h2>Where to shop</h2>
+        <p>The old city's walled bazaars are a world of jewellery, prints and lac bangles.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="tag">Jewellery</span><h3>Johari Bazaar</h3><p>Jaipur's jewellery heart — kundan, meenakari and silver, street after street.</p></div>
+        <div class="card"><span class="tag">Textiles</span><h3>Bapu Bazaar</h3><p>Jaipuri prints, fabrics and the famous mojari / jutti leather slippers.</p></div>
+        <div class="card"><span class="tag">Bangles</span><h3>Tripolia Bazaar</h3><p>Lac (laakh) bangles and brassware — the same craft as our Mehndi bangle counter.</p></div>
+        <div class="card"><span class="tag">Crafts</span><h3>Nehru Bazaar</h3><p>Bandhani, trinkets and more juttis, a little calmer than Johari.</p></div>
+        <div class="card"><span class="tag">Marble</span><h3>Chandpole Bazaar</h3><p>Marble statues and handicrafts, near the old city's western gate.</p></div>
+        <div class="card"><span class="tag">Fixed price</span><h3>Rajasthali / MI Road</h3><p>Government and fixed-price emporiums — a relaxed browse with no bargaining.</p></div>
+      </div>
+      <p class="tip">A little tip: bargaining is part of the fun in the walled bazaars, so take your time and smile. If you'd rather not haggle, the fixed-price emporiums on MI Road are calmer.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>We can't wait to celebrate Jaipur with you.</p>
+    <a class="btn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Back to the invitation</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, KEY="supra-theme";
+  function current(){ var a=root.getAttribute("data-theme"); if(a) return a; return (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"; }
+  var tb=document.getElementById("themeBtn");
+  if(tb) tb.addEventListener("click",function(){ var n=current()==="dark"?"light":"dark"; root.setAttribute("data-theme",n); try{ localStorage.setItem(KEY,n); }catch(e){} });
+})();
+</script>
+</body>
+</html>

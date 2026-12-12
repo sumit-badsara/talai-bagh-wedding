@@ -226,13 +226,17 @@
   .tl-item.left .tl-venue{ flex-direction:row-reverse; }
   .tl-desc { color:var(--ink-soft); font-size:.92rem; line-height:1.65; margin-top:10px; max-width:40ch; }
   .tl-item.left .tl-desc{ margin-left:auto; }
-  .tl-wear { margin-top:10px; font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.04rem; color:var(--sage-deep); }
+  .tl-wear { margin-top:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tl-wear .tl-sw { width:15px; height:15px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); flex:none; }
+  .tl-wear-lbl { font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1rem; color:var(--sage-deep); }
+  .tl-item.left .tl-wear { justify-content:flex-end; }
   @media (max-width:720px){
     .timeline::before{ left:27px; }
     .tl-item{ width:100%; left:0 !important; text-align:left !important; padding:0 0 0 70px; margin-bottom:34px; }
     .tl-item .tl-node{ left:0 !important; right:auto !important; }
     .tl-item.left .tl-venue{ flex-direction:row; }
     .tl-item.left .tl-desc{ margin-left:0; }
+    .tl-item.left .tl-wear{ justify-content:flex-start; }
   }
 
   /* ── countdown + lotus ── */
@@ -405,7 +409,7 @@
   .sky .c2 { bottom:17%; left:7%; width:118px; animation-delay:-3.5s; }
   @keyframes ctw { 0%,100%{opacity:.16} 50%{opacity:.5} }
   .sky .shoot { position:absolute; width:120px; height:2px; border-radius:2px; opacity:0;
-    background:linear-gradient(90deg,#fff,rgba(255,255,255,0)); filter:drop-shadow(0 0 4px rgba(255,255,255,.7)); }
+    background:linear-gradient(90deg,rgba(255,255,255,0),#fff); filter:drop-shadow(0 0 4px rgba(255,255,255,.7)); }
   .sky .sh1 { top:16%; left:-12%; animation:shoot 16s ease-in 4s infinite; }
   .sky .sh2 { top:38%; left:-12%; animation:shoot 25s ease-in 13s infinite; }
   @keyframes shoot {
@@ -447,17 +451,49 @@
   .rsvp-float:hover { background:var(--rose-deep); transform:translateY(-2px); }
   @media (max-width:520px){ .rsvp-float span { display:none; } .rsvp-float { padding:14px; } .rsvp-float svg { width:20px; height:20px; } }
 
-  /* background-music toggle */
-  .bgm-btn { position:fixed; left:clamp(16px,3vw,28px); bottom:clamp(20px,4vw,34px); z-index:45;
-    width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center;
-    background:var(--paper-2); color:var(--gold); border:1px solid var(--border); cursor:pointer;
-    box-shadow:0 10px 26px -12px var(--shadow-strong); transition:transform .2s ease, background .2s ease; }
-  .bgm-btn[hidden] { display:none; }
-  .bgm-btn:hover { transform:translateY(-2px); background:var(--paper-3); }
-  .bgm-btn svg { width:20px; height:20px; }
-  .bgm-btn .ic-off { display:none; }
-  .bgm-btn.muted .ic-on { display:none; }
-  .bgm-btn.muted .ic-off { display:block; }
+  /* bottom music player */
+  .player { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; align-items:center;
+    gap:clamp(8px,2vw,14px); padding:9px clamp(12px,3vw,22px);
+    background:var(--paper-2); border-top:1px solid var(--hair); box-shadow:0 -12px 30px -18px var(--shadow-strong); }
+  .player[hidden] { display:none; }
+  .pl-bar { position:absolute; top:0; left:0; right:0; height:4px; cursor:pointer; background:var(--hair); }
+  .pl-fill { display:block; height:100%; width:0; background:var(--rose); }
+  .pl-art { width:40px; height:40px; border-radius:9px; flex:none; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--rose),var(--gold)); color:#fff; box-shadow:0 6px 16px -8px var(--shadow-strong); }
+  .pl-art svg { width:20px; height:20px; }
+  .pl-meta { min-width:0; flex:1 1 auto; }
+  .pl-title { font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500; font-size:1.08rem; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+  .pl-artist { font-family:"Manrope",sans-serif; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  .pl-ctrls { display:flex; align-items:center; gap:7px; flex:none; }
+  .pl-btn { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    display:grid; place-items:center; cursor:pointer; transition:transform .15s ease, background .2s ease, color .2s ease; }
+  .pl-btn:hover { background:var(--paper-3); transform:translateY(-1px); }
+  .pl-btn svg { width:16px; height:16px; }
+  .pl-play { width:46px; height:46px; background:var(--rose); border-color:transparent; color:#fff; }
+  .pl-play:hover { background:var(--rose-deep); }
+  .pl-play svg { width:19px; height:19px; }
+  .pl-play .ic-pause { display:none; }
+  .player.playing .pl-play .ic-play { display:none; }
+  .player.playing .pl-play .ic-pause { display:block; }
+  .pl-mute { flex:none; }
+  .pl-mute .ic-x { display:none; }
+  .player.muted .pl-mute .ic-on { display:none; }
+  .player.muted .pl-mute .ic-x { display:block; }
+  .pl-close { flex:none; width:30px; height:30px; border:none; background:transparent; color:var(--ink-soft);
+    font-size:1.5rem; line-height:1; cursor:pointer; border-radius:50%; }
+  .pl-close:hover { color:var(--ink); background:var(--paper-3); }
+  body.has-player { padding-bottom:70px; }
+  body.has-player .rsvp-float { bottom:84px; }
+  @media (max-width:560px){
+    .pl-art { display:none; }
+    .pl-close { display:none; }
+    .pl-btn { width:36px; height:36px; }
+    .pl-play { width:44px; height:44px; }
+    body.has-player { padding-bottom:64px; }
+    body.has-player .rsvp-float { bottom:80px; }
+  }
 </style>
 </head>
 <body class="locked">
@@ -580,10 +616,8 @@
   <p class="eyebrow">Together with our families</p>
   <div class="names">
     <span class="n">Pratibha</span>
-    <span class="par">D/o P. N. Shrivastav &amp; Archana Shrivastav</span>
     <span class="amp">&amp;</span>
     <span class="n">Sumit</span>
-    <span class="par">S/o B. R. Badsara &amp; Manisha Devi Badsara</span>
   </div>
   <p class="req">request the pleasure of your company</p>
   <p class="when">31 January 2027 <span class="dot">·</span> Jaipur</p>
@@ -607,8 +641,8 @@
           <p class="tl-time">4:00 PM</p>
           <h3>Mehndi</h3>
           <p class="tl-venue"><svg><use href="#i-pin"/></svg>Front lawn</p>
-          <p class="tl-desc">Henna, marigolds and folk songs as the sun goes down. Settle in, pick a mehndi artist and let the music carry the evening.</p>
-          <p class="tl-wear">Greens — pastel, sage or deep.</p>
+          <p class="tl-desc">A Mehndi evening of songs and dancing, with a laakh bangle counter where you can craft a fancy pair and take a keepsake home.</p>
+          <div class="tl-wear"><span class="tl-sw" style="background:#bcd3ad"></span><span class="tl-sw" style="background:#7e9472"></span><span class="tl-sw" style="background:#3f6b53"></span><span class="tl-wear-lbl">Wear: greens — pastel, sage or deep</span></div>
         </div>
       </article>
 
@@ -619,8 +653,8 @@
           <p class="tl-time">10:00 AM</p>
           <h3>Haldi</h3>
           <p class="tl-venue"><svg><use href="#i-pin"/></svg>Poolside</p>
-          <p class="tl-desc">A sunlit morning of turmeric, laughter and a glow you simply can't fake. Come ready to smear, be smeared, and lose a kurta to the cause.</p>
-          <p class="tl-wear">Yellow, off-white or cream.</p>
+          <p class="tl-desc">Haldi by the poolside — turmeric, flowers, songs and plenty of dancing through the morning.</p>
+          <div class="tl-wear"><span class="tl-sw" style="background:#f2c744"></span><span class="tl-sw" style="background:#f6efe0"></span><span class="tl-sw" style="background:#efe5d3"></span><span class="tl-wear-lbl">Wear: yellow, off-white or cream</span></div>
         </div>
       </article>
 
@@ -631,8 +665,8 @@
           <p class="tl-time">6:00 PM</p>
           <h3>Sangeet</h3>
           <p class="tl-venue"><svg><use href="#i-pin"/></svg>Side lawn</p>
-          <p class="tl-desc">Dhol, dandiya and a friendly dance-floor showdown between the two families. Rehearsed routines encouraged; improvised ones even more so.</p>
-          <p class="tl-wear">Go dark — black, navy or deep purple.</p>
+          <p class="tl-desc">Family performances on an open stage, then the DJ and an open dance floor. No time restrictions at the venue — so dance for as long as you like.</p>
+          <div class="tl-wear"><span class="tl-sw" style="background:#1f2024"></span><span class="tl-sw" style="background:#27324f"></span><span class="tl-sw" style="background:#4b2e52"></span><span class="tl-wear-lbl">Wear: dark — black, navy or deep purple</span></div>
         </div>
       </article>
 
@@ -643,8 +677,8 @@
           <p class="tl-time">6:00 PM</p>
           <h3>Wedding &amp; Pheras</h3>
           <p class="tl-venue"><svg><use href="#i-pin"/></svg>Front lawn</p>
-          <p class="tl-desc">The baraat, the varmala and seven vows around the sacred fire — the heart of it all. Dinner and blessings follow long into the night.</p>
-          <p class="tl-wear">Anything colourful — wear your brightest.</p>
+          <p class="tl-desc">The baraat, the varmala and the seven pheras around the sacred fire, followed by dinner and blessings late into the night.</p>
+          <div class="tl-wear"><span class="tl-sw" style="background:#c98f93"></span><span class="tl-sw" style="background:#e8a33d"></span><span class="tl-sw" style="background:#6f86b8"></span><span class="tl-wear-lbl">Wear: anything colourful</span></div>
         </div>
       </article>
     </div>
@@ -699,7 +733,7 @@
         <h3>Talai Bagh</h3>
         <p class="addr">Amer Road, Old City<br>Jaipur, Rajasthan 302002</p>
         <p class="dates">29 – 31 January 2027</p>
-        <p>Talai Bagh has ample parking on site. The specifics of your accommodation will be shared with you once your RSVP is in.</p>
+        <p>The specifics of your accommodation will be shared with you once your RSVP is in.</p>
         <a class="btn btn-ghost" href="https://maps.google.com/?q=Talai+Bagh+Jaipur" target="_blank" rel="noopener">Get directions ↗</a>
         <div class="venue-extras">
           <div class="acc" aria-expanded="false">
@@ -708,7 +742,7 @@
           </div>
           <div class="acc" aria-expanded="false">
             <button class="acc-head" type="button">Where to stay<span class="plus"></span></button>
-            <div class="acc-body"><div class="acc-body-in"><p>We're arranging accommodation for our guests. The specific details will be shared with you once you've completed your RSVP — there's nothing you need to book yourself. Talai Bagh also has ample parking on site.</p></div></div>
+            <div class="acc-body"><div class="acc-body-in"><p>We're arranging accommodation for our guests. The specific details will be shared with you once you've completed your RSVP — there's nothing you need to book yourself.</p></div></div>
           </div>
         </div>
       </div>
@@ -716,35 +750,17 @@
   </div>
 </section>
 
-<!-- ╌╌ WARDROBE ╌╌ -->
-<section id="details" class="block" style="background:var(--paper-4); border-block:1px solid var(--hair)">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">The Wardrobe</p>
-      <h2 class="title">What to Wear</h2>
-      <p>A little colour cue for each celebration. Comfort first — the lawns are grass and the nights get cool.</p>
-    </div>
-    <div class="wear-grid">
-      <div class="wear reveal"><div class="swatches"><span class="sw" style="background:#bcd3ad"></span><span class="sw" style="background:#7e9472"></span><span class="sw" style="background:#3f6b53"></span></div><h4>Mehndi</h4><p>Greens — pastel, sage or deep.</p></div>
-      <div class="wear reveal"><div class="swatches"><span class="sw" style="background:#f2c744"></span><span class="sw" style="background:#f6efe0"></span><span class="sw" style="background:#efe5d3"></span></div><h4>Haldi</h4><p>Yellow, off-white or cream.</p></div>
-      <div class="wear reveal"><div class="swatches"><span class="sw" style="background:#1f2024"></span><span class="sw" style="background:#27324f"></span><span class="sw" style="background:#4b2e52"></span></div><h4>Sangeet</h4><p>Dark tones — black, navy or deep purple.</p></div>
-      <div class="wear reveal"><div class="swatches"><span class="sw" style="background:#c98f93"></span><span class="sw" style="background:#e8a33d"></span><span class="sw" style="background:#6f86b8"></span></div><h4>Wedding</h4><p>Anything colourful — go bright.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- ╌╌ GUEST NOTES ╌╌ -->
-<section class="block">
+<section id="details" class="block" style="background:var(--paper-4); border-block:1px solid var(--hair)">
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">Good to Know</p>
       <h2 class="title">Guest Notes</h2>
     </div>
     <div class="notes-grid">
-      <div class="note reveal"><svg class="ic"><use href="#i-car"/></svg><p class="k">Parking</p><p>Talai Bagh has ample parking on site — plenty of room for everyone, so arriving by car is easy.</p></div>
       <div class="note reveal"><svg class="ic"><use href="#i-bed"/></svg><p class="k">Stay</p><p>Accommodation is arranged for our guests. The specifics will reach you once your RSVP is complete.</p></div>
-      <div class="note reveal"><svg class="ic"><use href="#i-bus"/></svg><p class="k">Transport</p><p>Uber, Ola and Rapido cover the whole city. Any shuttle details will come to you along with your accommodation.</p></div>
-      <div class="note reveal"><svg class="ic"><use href="#i-leaf"/></svg><p class="k">Food &amp; Dietary</p><p>Every meal is pure vegetarian. Tell us about any allergies in your RSVP.</p></div>
+      <div class="note reveal"><svg class="ic"><use href="#i-bus"/></svg><p class="k">Transport</p><p>Uber, Ola and Rapido cover the whole city.</p></div>
+      <div class="note reveal"><svg class="ic"><use href="#i-leaf"/></svg><p class="k">Food</p><p>Every meal is pure vegetarian.</p></div>
     </div>
   </div>
 </section>
@@ -759,11 +775,12 @@
       <h2 class="title">Good things to ask</h2>
     </div>
     <div class="reveal">
+      <div class="acc" aria-expanded="false"><button class="acc-head" type="button">Where can I explore in Jaipur?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Plenty — forts, palaces, temples, bazaars and legendary street food. We've put together a little guide of our favourite places, dishes and shops.</p><p style="margin-top:14px"><a class="btn btn-ghost" href="explore-jaipur.html">Open the Jaipur guide →</a></p></div></div></div>
       <div class="acc" aria-expanded="false"><button class="acc-head" type="button">What's the weather like in late January?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Pleasant Jaipur winter — warm days around 22°C and cool evenings near 9°C. Bring a shawl or jacket for the night functions on the lawns.</p></div></div></div>      <div class="acc" aria-expanded="false"><button class="acc-head" type="button">When should I RSVP by?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Please RSVP by 10 January 2027, or earlier if you can — it helps us plan seating, stay and meals with care.</p></div></div></div>
     </div>
 
     <div class="family-grid">
-      <div class="fam reveal"><p class="k">The Bride's Family</p><p class="nm">Ankita</p><p class="rel">Elder sister</p><a href="tel:+917387503616">+91 73875 03616</a></div>
+      <div class="fam reveal"><p class="k">The Bride's Family</p><p class="nm">Ankita</p><p class="rel">Sister</p><a href="tel:+917387503616">+91 73875 03616</a></div>
       <div class="fam reveal"><p class="k">The Groom's Family</p>
         <p class="nm">Sarita / Suman</p><p class="rel">Sister</p><a href="tel:+919694866205">+91 96948 66205</a>
       </div>
@@ -795,7 +812,7 @@
           <label class="chip"><input type="checkbox" name="fn" value="Sangeet">Sangeet</label>
           <label class="chip"><input type="checkbox" name="fn" value="Wedding">Wedding</label>
         </div></div>
-        <div class="field"><label for="r-note">A note for the couple <span style="text-transform:none;letter-spacing:0">(optional)</span></label><textarea id="r-note" name="note" placeholder="Blessings, song requests, dietary needs…"></textarea></div>
+        <div class="field"><label for="r-note">A note for the couple <span style="text-transform:none;letter-spacing:0">(optional)</span></label><textarea id="r-note" name="note" placeholder="Blessings or a song request…"></textarea></div>
         <div><button class="btn btn-solid" type="submit">Send our response</button></div>
       </form>
       <div class="rsvp-done" id="rsvpDone">
@@ -821,11 +838,29 @@
 
 <a class="rsvp-float" href="#rsvp" aria-label="RSVP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>RSVP</span></a>
 
-<audio id="bgm" src="song.mp3" loop preload="auto"></audio>
-<button class="bgm-btn" id="bgmBtn" type="button" aria-label="Toggle music" hidden>
-  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5a9 9 0 0 1 0 14"/></svg>
-  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
-</button>
+<!-- bottom music player -->
+<div class="player" id="player" hidden>
+  <audio id="aud" preload="none"></audio>
+  <div class="pl-bar" id="plBar"><span class="pl-fill" id="plFill"></span></div>
+  <div class="pl-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+  <div class="pl-meta">
+    <p class="pl-title" id="plTitle">—</p>
+    <p class="pl-artist" id="plArtist"></p>
+  </div>
+  <div class="pl-ctrls">
+    <button class="pl-btn" id="plPrev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="pl-btn pl-play" id="plPlay" type="button" aria-label="Play / pause">
+      <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <button class="pl-btn" id="plNext" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+  </div>
+  <button class="pl-btn pl-mute" id="plMute" type="button" aria-label="Mute">
+    <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+    <svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+  </button>
+  <button class="pl-close" id="plClose" type="button" aria-label="Hide player">&times;</button>
+</div>
 
 <script>
 (function(){
@@ -843,15 +878,48 @@
 
   /* cover / envelope */
   var cover=document.getElementById("cover"), seal=document.getElementById("seal"), skip=document.getElementById("skip");
-  var bgm=document.getElementById("bgm"), bgmBtn=document.getElementById("bgmBtn");
-  function startMusic(){ if(!bgm) return; var p=bgm.play(); if(p&&p.then) p.then(function(){ if(bgmBtn){ bgmBtn.hidden=false; bgmBtn.classList.remove("muted"); } }).catch(function(){}); }
-  if(bgm&&bgmBtn){
-    bgm.addEventListener("canplay",function(){ bgmBtn.hidden=false; });
-    bgmBtn.addEventListener("click",function(){
-      if(bgm.paused||bgm.muted){ bgm.muted=false; bgm.play().catch(function(){}); bgmBtn.classList.remove("muted"); }
-      else { bgm.muted=true; bgmBtn.classList.add("muted"); }
-    });
-  }
+  /* ── bottom music player ──
+     Add songs below. Drop the files in a "songs/" folder beside this page
+     (e.g. songs/1.mp3) and set each title / artist. Up to ~10 works well.
+     Missing files are skipped, and the bar only appears once a song plays. */
+  var PLAYLIST=[
+    {title:"Track 1",  artist:"", src:"songs/1.mp3"},
+    {title:"Track 2",  artist:"", src:"songs/2.mp3"},
+    {title:"Track 3",  artist:"", src:"songs/3.mp3"},
+    {title:"Track 4",  artist:"", src:"songs/4.mp3"},
+    {title:"Track 5",  artist:"", src:"songs/5.mp3"},
+    {title:"Track 6",  artist:"", src:"songs/6.mp3"},
+    {title:"Track 7",  artist:"", src:"songs/7.mp3"},
+    {title:"Track 8",  artist:"", src:"songs/8.mp3"},
+    {title:"Track 9",  artist:"", src:"songs/9.mp3"},
+    {title:"Track 10", artist:"", src:"songs/10.mp3"}
+  ];
+  var player=(function(){
+    var el=document.getElementById("player"), aud=document.getElementById("aud");
+    if(!el||!aud||!PLAYLIST.length) return { start:function(){} };
+    var elTitle=document.getElementById("plTitle"), elArtist=document.getElementById("plArtist"),
+        fill=document.getElementById("plFill"), bar=document.getElementById("plBar");
+    var idx=0, started=false, shown=false, tries=0;
+    function show(){ if(shown) return; shown=true; el.hidden=false; body.classList.add("has-player"); }
+    function render(){ var t=PLAYLIST[idx]||{}; elTitle.textContent=t.title||"—"; elArtist.textContent=t.artist||""; }
+    function load(play){ var t=PLAYLIST[idx]; if(!t) return; aud.src=t.src; render(); if(play){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } }
+    function toggle(){ if(aud.paused){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } else { aud.pause(); } }
+    function next(){ idx=(idx+1)%PLAYLIST.length; load(true); }
+    function prev(){ if(aud.currentTime>3){ aud.currentTime=0; return; } idx=(idx-1+PLAYLIST.length)%PLAYLIST.length; load(true); }
+    aud.addEventListener("playing",function(){ tries=0; show(); el.classList.add("playing"); });
+    aud.addEventListener("pause",function(){ el.classList.remove("playing"); });
+    aud.addEventListener("ended",next);
+    aud.addEventListener("error",function(){ if(!started) return; tries++; if(tries>=PLAYLIST.length) return; idx=(idx+1)%PLAYLIST.length; load(true); });
+    aud.addEventListener("timeupdate",function(){ if(aud.duration){ fill.style.width=(aud.currentTime/aud.duration*100)+"%"; } });
+    document.getElementById("plPlay").addEventListener("click",toggle);
+    document.getElementById("plNext").addEventListener("click",next);
+    document.getElementById("plPrev").addEventListener("click",prev);
+    document.getElementById("plMute").addEventListener("click",function(){ aud.muted=!aud.muted; el.classList.toggle("muted",aud.muted); });
+    document.getElementById("plClose").addEventListener("click",function(){ aud.pause(); el.hidden=true; body.classList.remove("has-player"); });
+    bar.addEventListener("click",function(e){ if(!aud.duration) return; var r=bar.getBoundingClientRect(); aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration; });
+    return { start:function(){ if(started) return; started=true; idx=0; tries=0; load(true); } };
+  })();
+  function startMusic(){ player.start(); }
   function openCover(){
     if(!cover) return;
     startMusic();
