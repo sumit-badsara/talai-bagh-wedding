@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Pratibha &amp; Sumit · 31 January 2027 · Jaipur</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="claude:search" content="A wedding invitation website for Pratibha and Sumit, married 31 January 2027 at Talai Bagh in Jaipur. Visitors open a wax-seal envelope, follow a timeline of the wedding celebrations, watch a scroll-bloom lotus countdown, check the venue, dress code and travel notes, and RSVP on a reply card. Styled as a vintage paper invitation in cream, dusty rose and sage, with elegant italic serif display type and drifting blossoms. Also called a save-the-date or e-invite.">
 <meta name="description" content="The wedding of Pratibha and Sumit — 31 January 2027, Talai Bagh, Jaipur. An invitation to celebrate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,6 +446,17 @@
   .rsvp-float.show { opacity:1; transform:none; pointer-events:auto; }
   .rsvp-float:hover { background:var(--rose-deep); transform:translateY(-2px); }
   @media (max-width:520px){ .rsvp-float span { display:none; } .rsvp-float { padding:14px; } .rsvp-float svg { width:20px; height:20px; } }
+
+  /* background-music toggle */
+  .bgm-btn { position:fixed; left:clamp(16px,3vw,28px); bottom:clamp(20px,4vw,34px); z-index:45;
+    width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--paper-2); color:var(--gold); border:1px solid var(--border); cursor:pointer;
+    box-shadow:0 10px 26px -12px var(--shadow-strong); transition:transform .2s ease, background .2s ease; }
+  .bgm-btn:hover { transform:translateY(-2px); background:var(--paper-3); }
+  .bgm-btn svg { width:20px; height:20px; }
+  .bgm-btn .ic-off { display:none; }
+  .bgm-btn.muted .ic-on { display:none; }
+  .bgm-btn.muted .ic-off { display:block; }
 </style>
 </head>
 <body class="locked">
@@ -543,7 +555,7 @@
       <span><span class="mono">P · S</span><br><span class="sm">open</span></span>
     </button>
   </div>
-  <p class="touch">Touch the seal to open your invitation</p>
+  <p class="touch">Click the invitation to open</p>
   <button class="skip" id="skip" type="button">Skip ›</button>
 </div>
 
@@ -686,7 +698,7 @@
         <h3>Talai Bagh</h3>
         <p class="addr">Amer Road, Old City<br>Jaipur, Rajasthan 302002</p>
         <p class="dates">29 – 31 January 2027</p>
-        <p>Doors open 45 minutes before each function, and Talai Bagh has ample parking on site. The specifics of your accommodation will be shared with you once your RSVP is in.</p>
+        <p>Talai Bagh has ample parking on site. The specifics of your accommodation will be shared with you once your RSVP is in.</p>
         <a class="btn btn-ghost" href="https://maps.google.com/?q=Talai+Bagh+Jaipur" target="_blank" rel="noopener">Get directions ↗</a>
         <div class="venue-extras">
           <div class="acc" aria-expanded="false">
@@ -750,10 +762,9 @@
     </div>
 
     <div class="family-grid">
-      <div class="fam reveal"><p class="k">The Bride's Family</p><p class="nm">Ankita</p><p class="rel">Elder sister</p><a href="tel:+919829011223">+91 98290 11223</a></div>
+      <div class="fam reveal"><p class="k">The Bride's Family</p><p class="nm">Ankita</p><p class="rel">Elder sister</p><a href="tel:+917387503616">+91 73875 03616</a></div>
       <div class="fam reveal"><p class="k">The Groom's Family</p>
-        <p class="nm">Mayank</p><p class="rel">Brother</p><a href="tel:+919811044556">+91 98110 44556</a>
-        <p class="nm nm2">Sarita</p><p class="rel">Sister</p><a href="tel:+919928077889">+91 99280 77889</a>
+        <p class="nm">Sarita / Suman</p><p class="rel">Sister</p><a href="tel:+919694866205">+91 96948 66205</a>
       </div>
     </div>
   </div>
@@ -789,7 +800,7 @@
       <div class="rsvp-done" id="rsvpDone">
         <h3>Dhanyavaad!</h3>
         <p id="rsvpMsg">Your response is noted here on this page. To make it official, please also send it to us:</p>
-        <div class="contact"><code id="contactNum">+91 98290 11223</code><button class="copy-btn" type="button" data-copy="#contactNum">Copy</button></div>
+        <div class="contact"><code id="contactNum">+91 73875 03616</code><button class="copy-btn" type="button" data-copy="#contactNum">Copy</button></div>
         <p style="margin-top:14px;font-size:.84rem;color:var(--ink-soft)">A WhatsApp message to the number above confirms your seat.</p>
       </div>
     </div>
@@ -809,6 +820,12 @@
 
 <a class="rsvp-float" href="#rsvp" aria-label="RSVP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>RSVP</span></a>
 
+<audio id="bgm" src="song.mp3" loop preload="auto"></audio>
+<button class="bgm-btn" id="bgmBtn" type="button" aria-label="Toggle music" hidden>
+  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5a9 9 0 0 1 0 14"/></svg>
+  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+</button>
+
 <script>
 (function(){
   "use strict";
@@ -825,12 +842,22 @@
 
   /* cover / envelope */
   var cover=document.getElementById("cover"), seal=document.getElementById("seal"), skip=document.getElementById("skip");
+  var bgm=document.getElementById("bgm"), bgmBtn=document.getElementById("bgmBtn");
+  function startMusic(){ if(!bgm) return; var p=bgm.play(); if(p&&p.then) p.then(function(){ if(bgmBtn){ bgmBtn.hidden=false; bgmBtn.classList.remove("muted"); } }).catch(function(){}); }
+  if(bgm&&bgmBtn){
+    bgm.addEventListener("canplay",function(){ bgmBtn.hidden=false; });
+    bgmBtn.addEventListener("click",function(){
+      if(bgm.paused||bgm.muted){ bgm.muted=false; bgm.play().catch(function(){}); bgmBtn.classList.remove("muted"); }
+      else { bgm.muted=true; bgmBtn.classList.add("muted"); }
+    });
+  }
   function openCover(){
     if(!cover) return;
+    startMusic();
     cover.classList.add("opening");
     setTimeout(function(){ cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }, reduce?0:620);
   }
-  function skipCover(){ if(!cover) return; cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }
+  function skipCover(){ if(!cover) return; startMusic(); cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }
   if(seal) seal.addEventListener("click",openCover);
   if(skip) skip.addEventListener("click",skipCover);
   /* safety: if fonts/JS lag, allow Escape to skip */
@@ -910,11 +937,24 @@
     setTimeout(function(){ var n=document.getElementById("r-name"); if(n) n.focus({preventScroll:true}); card.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); },300);
   });
   var form=document.getElementById("rsvpForm"), done=document.getElementById("rsvpDone"), msg=document.getElementById("rsvpMsg");
+  var RSVP_ENDPOINT="https://script.google.com/macros/s/AKfycbzGHyPVzfd7RatlxGkjiWdEPSPpEZHEwgLpAG43t2tfhc7M3mRyA7rreAnKOEFuEHQy/exec";
   function esc(s){ return s.replace(/[&<>"']/g,function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function sendRsvp(data){
+    if(!RSVP_ENDPOINT) return;
+    try{
+      var body=new URLSearchParams();
+      Object.keys(data).forEach(function(k){ body.append(k, data[k]); });
+      fetch(RSVP_ENDPOINT,{method:"POST",mode:"no-cors",body:body}).catch(function(){});
+    }catch(err){}
+  }
   if(form) form.addEventListener("submit",function(e){
     e.preventDefault(); var ne=document.getElementById("r-name"), name=(ne.value||"").trim();
     if(!name){ ne.focus(); return; }
     var attend=document.getElementById("r-attend").value;
+    var guests=(document.getElementById("r-guests").value||"").trim();
+    var note=(document.getElementById("r-note").value||"").trim();
+    var cels=[].slice.call(document.querySelectorAll('input[name="fn"]:checked')).map(function(c){ return c.value; }).join(", ");
+    sendRsvp({ name:name, attend:attend, guests:guests, celebrations:cels, note:note });
     if(msg) msg.innerHTML=(attend.indexOf("declines")>-1)
       ? ("Thank you, "+esc(name)+" — we'll miss you dearly. If plans change, just reach out:")
       : ("Thank you, "+esc(name)+"! Your response is noted here on this page. To make it official, please also send it to us:");
