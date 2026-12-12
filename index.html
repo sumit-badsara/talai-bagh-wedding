@@ -494,6 +494,40 @@
     body.has-player { padding-bottom:64px; }
     body.has-player .rsvp-float { bottom:80px; }
   }
+
+  /* explore jaipur — in-page overlay (sits below the player so music stays usable) */
+  .explore { position:fixed; inset:0; z-index:55; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:var(--paper); color:var(--ink); }
+  .explore[hidden] { display:none; }
+  body.explore-open { overflow:hidden; }
+  .explore-top { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between;
+    gap:14px; padding:12px clamp(16px,4vw,32px);
+    background:color-mix(in srgb, var(--paper-2) 88%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--hair); }
+  .ex-back { display:inline-flex; align-items:center; gap:9px; background:none; border:none; cursor:pointer; color:var(--ink-soft);
+    font-family:"Manrope",sans-serif; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; font-weight:600; transition:color .2s ease; }
+  .ex-back:hover { color:var(--rose); }
+  .ex-back svg { width:16px; height:16px; }
+  .ex-brand { font-family:"Playfair Display",serif; font-style:italic; font-size:1.05rem; color:var(--rose); }
+  .ex-wrap { max-width:var(--maxw); margin:0 auto; padding:0 clamp(16px,4vw,32px) clamp(40px,7vw,70px); }
+  body.has-player .explore { padding-bottom:70px; }
+  .ex-hero { text-align:center; padding:clamp(30px,6vw,60px) 0 clamp(18px,3vw,30px); }
+  .ex-display { font-family:"Playfair Display",serif; font-style:italic; font-weight:600; font-size:clamp(2.3rem,7vw,3.8rem); line-height:1.03; color:var(--rose); margin:10px 0 0; }
+  .ex-lede { max-width:46ch; margin:14px auto 0; color:var(--ink-soft); }
+  .ex-sec { padding:clamp(18px,3vw,34px) 0; }
+  .ex-sec > h3 { font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500; font-size:clamp(1.7rem,4.4vw,2.3rem); color:var(--ink); margin:4px 0 0; }
+  .ex-sec > p.sub { color:var(--ink-soft); margin:6px 0 20px; font-size:.95rem; }
+  .explore .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+  .explore .card { background:var(--paper-2); border:1px solid var(--hair); border-radius:15px; padding:18px 18px 16px;
+    box-shadow:0 18px 36px -28px var(--shadow); transition:transform .18s ease, box-shadow .25s ease, border-color .25s ease; }
+  .explore .card:hover { transform:translateY(-3px); box-shadow:0 26px 46px -26px var(--shadow-strong); border-color:var(--line); }
+  .explore .tag { display:inline-block; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--gold);
+    background:color-mix(in srgb, var(--gold) 14%, transparent); border-radius:999px; padding:3px 9px; }
+  .explore .card h4 { font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600; color:var(--rose); font-size:1.4rem; margin:10px 0 6px; line-height:1.15; }
+  .explore .card p { margin:0; color:var(--ink-soft); font-size:.9rem; line-height:1.55; }
+  .explore .where { margin-top:10px; display:flex; align-items:flex-start; gap:7px; color:var(--sage-deep); font-size:.82rem; font-weight:500; }
+  .explore .where svg { width:14px; height:14px; margin-top:2px; flex:none; color:var(--gold); }
+  .ex-tip { margin-top:16px; padding:14px 16px; border-left:3px solid var(--gold-soft); background:color-mix(in srgb, var(--gold) 8%, transparent);
+    border-radius:0 10px 10px 0; color:var(--ink-soft); font-size:.9rem; }
 </style>
 </head>
 <body class="locked">
@@ -775,7 +809,7 @@
       <h2 class="title">Good things to ask</h2>
     </div>
     <div class="reveal">
-      <div class="acc" aria-expanded="false"><button class="acc-head" type="button">Where can I explore in Jaipur?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Plenty — forts, palaces, temples, bazaars and legendary street food. We've put together a little guide of our favourite places, dishes and shops.</p><p style="margin-top:14px"><a class="btn btn-ghost" href="explore-jaipur.html">Open the Jaipur guide →</a></p></div></div></div>
+      <div class="acc" aria-expanded="false"><button class="acc-head" type="button">Where can I explore in Jaipur?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Plenty — forts, palaces, temples, bazaars and legendary street food. We've put together a little guide of our favourite places, dishes and shops.</p><p style="margin-top:14px"><button class="btn btn-ghost" id="exploreOpen" type="button">Open the Jaipur guide →</button></p></div></div></div>
       <div class="acc" aria-expanded="false"><button class="acc-head" type="button">What's the weather like in late January?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Pleasant Jaipur winter — warm days around 22°C and cool evenings near 9°C. Bring a shawl or jacket for the night functions on the lawns.</p></div></div></div>      <div class="acc" aria-expanded="false"><button class="acc-head" type="button">When should I RSVP by?<span class="plus"></span></button><div class="acc-body"><div class="acc-body-in"><p>Please RSVP by 10 January 2027, or earlier if you can — it helps us plan seating, stay and meals with care.</p></div></div></div>
     </div>
 
@@ -817,9 +851,8 @@
       </form>
       <div class="rsvp-done" id="rsvpDone">
         <h3>Dhanyavaad!</h3>
-        <p id="rsvpMsg">Your response is noted here on this page. To make it official, please also send it to us:</p>
-        <div class="contact"><code id="contactNum">+91 73875 03616</code><button class="copy-btn" type="button" data-copy="#contactNum">Copy</button></div>
-        <p style="margin-top:14px;font-size:.84rem;color:var(--ink-soft)">A WhatsApp message to the number above confirms your seat.</p>
+        <p id="rsvpMsg">Your RSVP is in — thank you.</p>
+        <div class="contact" id="rsvpContact" hidden><code id="contactNum">+91 73875 03616</code><button class="copy-btn" type="button" data-copy="#contactNum">Copy</button></div>
       </div>
     </div>
   </div>
@@ -837,6 +870,69 @@
 </footer>
 
 <a class="rsvp-float" href="#rsvp" aria-label="RSVP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>RSVP</span></a>
+
+<!-- ╌╌ EXPLORE JAIPUR (in-page overlay; music keeps playing) ╌╌ -->
+<section class="explore" id="explore" tabindex="-1" hidden aria-label="Explore Jaipur">
+  <div class="explore-top">
+    <button class="ex-back" id="exploreBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Back to invitation</button>
+    <span class="ex-brand">Pratibha &amp; Sumit</span>
+  </div>
+  <div class="ex-wrap">
+    <header class="ex-hero">
+      <p class="eyebrow">A little guide for our guests</p>
+      <h2 class="ex-display">Explore Jaipur</h2>
+      <p class="ex-lede">The Pink City is yours to wander between the celebrations. Talai Bagh sits on Amer Road, so many of these forts, palaces and temples are a short drive away. Here are a few of our favourites — and where to eat and shop.</p>
+    </header>
+
+    <section class="ex-sec">
+      <p class="eyebrow">See</p>
+      <h3>Places to see</h3>
+      <p class="sub">Forts on the hills, palaces in the old city, and temples that come alive at aarti.</p>
+      <div class="grid">
+        <div class="card"><span class="tag">Palace</span><h4>Hawa Mahal</h4><p>The five-storey "Palace of Winds" and its honeycomb of 953 pink windows. Loveliest in the morning light.</p></div>
+        <div class="card"><span class="tag">Fort</span><h4>Amer Fort</h4><p>A hilltop fort-palace of mirrored halls and long ramparts, 11 km north on the Amer Road. Give it half a day.</p></div>
+        <div class="card"><span class="tag">Palace</span><h4>Jal Mahal</h4><p>The "Water Palace" seeming to float on Man Sagar Lake — a classic photo stop on the way to Amer.</p></div>
+        <div class="card"><span class="tag">Palace</span><h4>City Palace</h4><p>The royal residence at the heart of the old city — courtyards, costumes and the painted Pitam Niwas gates.</p></div>
+        <div class="card"><span class="tag">Heritage</span><h4>Jantar Mantar</h4><p>An 18th-century observatory of giant stone instruments, including the world's largest sundial. A UNESCO site.</p></div>
+        <div class="card"><span class="tag">Fort</span><h4>Nahargarh Fort</h4><p>Ramparts set above the city, with the finest sunset view over the whole of Jaipur.</p></div>
+        <div class="card"><span class="tag">Temple</span><h4>Govind Dev Ji</h4><p>Jaipur's beloved Radha-Krishna temple in the City Palace gardens; the aarti draws a joyful crowd.</p></div>
+        <div class="card"><span class="tag">Temple</span><h4>Khole Ke Hanuman Ji</h4><p>A lively hillside Hanuman temple on the city's edge — local, warm and worth the short trip.</p></div>
+        <div class="card"><span class="tag">Temple</span><h4>Birla Mandir</h4><p>A luminous white-marble Lakshmi-Narayan temple, especially beautiful after dark.</p></div>
+        <div class="card"><span class="tag">Landmark</span><h4>Patrika Gate</h4><p>The most colourful gateway in the city — hand-painted arches that were practically made for photographs.</p></div>
+        <div class="card"><span class="tag">Museum</span><h4>Albert Hall</h4><p>Rajasthan's oldest museum, an Indo-Saracenic landmark that glows golden under the evening lights.</p></div>
+      </div>
+    </section>
+
+    <section class="ex-sec">
+      <p class="eyebrow">Eat</p>
+      <h3>Food to try</h3>
+      <p class="sub">Jaipur's street food and sweets are legendary. A few to seek out — and where they're done best.</p>
+      <div class="grid">
+        <div class="card"><h4>Pyaaz Kachori</h4><p>Flaky, spiced onion kachori — the city's most famous snack.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Rawat Mishthan Bhandar, Station Road</p></div>
+        <div class="card"><h4>Dal Baati Churma</h4><p>Rajasthan's signature plate — baked wheat baatis, dal and sweet churma.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Any traditional thali house</p></div>
+        <div class="card"><h4>Ghewar</h4><p>A disc of honeycombed, syrup-soaked sweetness, crowned with rabri.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>LMB (Laxmi Misthan Bhandar), Johari Bazaar</p></div>
+        <div class="card"><h4>Lassi</h4><p>Thick, creamy and served in a clay kulhad.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Lassiwala, MI Road (look for the original)</p></div>
+        <div class="card"><h4>Mawa Kachori</h4><p>A sweet cousin of the kachori, filled with mawa and dipped in syrup.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Sweet shops across the old city</p></div>
+        <div class="card"><h4>Mirchi Bada</h4><p>A big green chilli, battered and fried — Jaipur's favourite tea-time bite.</p><p class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Street stalls near Bapu Bazaar</p></div>
+      </div>
+    </section>
+
+    <section class="ex-sec">
+      <p class="eyebrow">Shop</p>
+      <h3>Where to shop</h3>
+      <p class="sub">The old city's walled bazaars are a world of jewellery, prints and lac bangles.</p>
+      <div class="grid">
+        <div class="card"><span class="tag">Jewellery</span><h4>Johari Bazaar</h4><p>Jaipur's jewellery heart — kundan, meenakari and silver, street after street.</p></div>
+        <div class="card"><span class="tag">Textiles</span><h4>Bapu Bazaar</h4><p>Jaipuri prints, fabrics and the famous mojari / jutti leather slippers.</p></div>
+        <div class="card"><span class="tag">Bangles</span><h4>Tripolia Bazaar</h4><p>Lac (laakh) bangles and brassware — the same craft as our Mehndi bangle counter.</p></div>
+        <div class="card"><span class="tag">Crafts</span><h4>Nehru Bazaar</h4><p>Bandhani, trinkets and more juttis, a little calmer than Johari.</p></div>
+        <div class="card"><span class="tag">Marble</span><h4>Chandpole Bazaar</h4><p>Marble statues and handicrafts, near the old city's western gate.</p></div>
+        <div class="card"><span class="tag">Fixed price</span><h4>Rajasthali / MI Road</h4><p>Government and fixed-price emporiums — a relaxed browse with no bargaining.</p></div>
+      </div>
+      <p class="ex-tip">A little tip: bargaining is part of the fun in the walled bazaars, so take your time and smile. If you'd rather not haggle, the fixed-price emporiums on MI Road are calmer.</p>
+    </section>
+  </div>
+</section>
 
 <!-- bottom music player -->
 <div class="player" id="player" hidden>
@@ -893,16 +989,18 @@
   ];
   var player=(function(){
     var el=document.getElementById("player"), aud=document.getElementById("aud");
-    if(!el||!aud||!PLAYLIST.length) return { start:function(){} };
+    if(!el||!aud||!PLAYLIST.length) return { start:function(){}, prime:function(){} };
     var elTitle=document.getElementById("plTitle"), elArtist=document.getElementById("plArtist"),
         fill=document.getElementById("plFill"), bar=document.getElementById("plBar");
     var idx=0, started=false, shown=false, tries=0;
     function show(){ if(shown) return; shown=true; el.hidden=false; body.classList.add("has-player"); }
     function render(){ var t=PLAYLIST[idx]||{}; elTitle.textContent=t.title||"—"; elArtist.textContent=t.artist||""; }
     function load(play){ var t=PLAYLIST[idx]; if(!t) return; aud.src=t.src; render(); if(play){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } }
-    function toggle(){ if(aud.paused){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } else { aud.pause(); } }
-    function next(){ idx=(idx+1)%PLAYLIST.length; load(true); }
-    function prev(){ if(aud.currentTime>3){ aud.currentTime=0; return; } idx=(idx-1+PLAYLIST.length)%PLAYLIST.length; load(true); }
+    /* begin() loads + plays the first track on the very first control press; returns true if it just did */
+    function begin(){ if(started) return false; started=true; tries=0; load(true); return true; }
+    function toggle(){ if(begin()) return; if(aud.paused){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } else { aud.pause(); } }
+    function next(){ if(begin()) return; idx=(idx+1)%PLAYLIST.length; load(true); }
+    function prev(){ if(begin()) return; if(aud.currentTime>3){ aud.currentTime=0; return; } idx=(idx-1+PLAYLIST.length)%PLAYLIST.length; load(true); }
     aud.addEventListener("playing",function(){ tries=0; show(); el.classList.add("playing"); });
     aud.addEventListener("pause",function(){ el.classList.remove("playing"); });
     aud.addEventListener("ended",next);
@@ -914,16 +1012,20 @@
     document.getElementById("plMute").addEventListener("click",function(){ aud.muted=!aud.muted; el.classList.toggle("muted",aud.muted); });
     document.getElementById("plClose").addEventListener("click",function(){ aud.pause(); el.hidden=true; body.classList.remove("has-player"); });
     bar.addEventListener("click",function(e){ if(!aud.duration) return; var r=bar.getBoundingClientRect(); aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration; });
-    return { start:function(){ if(started) return; started=true; idx=0; tries=0; load(true); } };
+    return {
+      start:function(){ show(); begin(); },                 /* cover opened: show the bar and play */
+      prime:function(){ show(); render(); }                  /* returning visit: show the bar, paused and ready */
+    };
   })();
   function startMusic(){ player.start(); }
+  function markOpened(){ try{ localStorage.setItem("supra-opened","1"); }catch(e){} }
   function openCover(){
     if(!cover) return;
-    startMusic();
+    markOpened(); startMusic();
     cover.classList.add("opening");
     setTimeout(function(){ cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }, reduce?0:620);
   }
-  function skipCover(){ if(!cover) return; startMusic(); cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }
+  function skipCover(){ if(!cover) return; markOpened(); startMusic(); cover.classList.add("gone"); body.classList.remove("locked"); showNav(); }
   if(seal) seal.addEventListener("click",openCover);
   if(skip) skip.addEventListener("click",skipCover);
   /* safety: if fonts/JS lag, allow Escape to skip */
@@ -932,6 +1034,13 @@
   /* nav show after hero */
   var nav=document.getElementById("nav"), hero=document.getElementById("top");
   function showNav(){ if(nav) nav.classList.add("show"); }
+  /* returning visitor: skip the envelope and show the player, paused and ready */
+  (function(){
+    var seen=false; try{ seen=localStorage.getItem("supra-opened")==="1"; }catch(e){}
+    if(seen && cover && !cover.classList.contains("gone")){
+      cover.classList.add("gone"); body.classList.remove("locked"); showNav(); player.prime();
+    }
+  })();
   function navScroll(){
     if(!nav||!hero) return;
     var y=window.pageYOffset||0, h=hero.offsetHeight||window.innerHeight;
@@ -1021,9 +1130,14 @@
     var note=(document.getElementById("r-note").value||"").trim();
     var cels=[].slice.call(document.querySelectorAll('input[name="fn"]:checked')).map(function(c){ return c.value; }).join(", ");
     sendRsvp({ name:name, attend:attend, guests:guests, celebrations:cels, note:note });
-    if(msg) msg.innerHTML=(attend.indexOf("declines")>-1)
-      ? ("Thank you, "+esc(name)+" — we'll miss you dearly. If plans change, just reach out:")
-      : ("Thank you, "+esc(name)+"! Your response is noted here on this page. To make it official, please also send it to us:");
+    var cb=document.getElementById("rsvpContact");
+    if(attend.indexOf("declines")>-1){
+      if(msg) msg.innerHTML="Thank you, "+esc(name)+" — we'll miss you dearly. If plans change, you can reach us here:";
+      if(cb) cb.hidden=false;
+    } else {
+      if(msg) msg.innerHTML="Your RSVP is in, "+esc(name)+" — thank you! We can't wait to celebrate with you.";
+      if(cb) cb.hidden=true;
+    }
     form.style.display="none"; if(done){ done.classList.add("show"); if(card){ card.style.maxHeight=card.scrollHeight+60+"px"; } done.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); }
   });
 
@@ -1037,6 +1151,22 @@
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(sel); else sel();
     });
   });
+
+  /* explore jaipur — in-page overlay: opens over the page without a reload, so the music keeps playing */
+  (function(){
+    var ov=document.getElementById("explore"), openBtn=document.getElementById("exploreOpen"), backBtn=document.getElementById("exploreBack");
+    if(!ov||!openBtn) return;
+    var open=false;
+    function openExplore(e){ if(e) e.preventDefault(); if(open) return; open=true; ov.hidden=false; body.classList.add("explore-open"); ov.scrollTop=0; try{ ov.focus(); }catch(_){}
+      try{ history.pushState({ex:1},"",location.pathname+location.search+"#explore"); }catch(_){}}
+    function closeExplore(){ if(!open) return; open=false; ov.hidden=true; body.classList.remove("explore-open"); }
+    function goBack(){ if(history.state&&history.state.ex){ history.back(); } else { closeExplore(); } }
+    openBtn.addEventListener("click",openExplore);
+    if(backBtn) backBtn.addEventListener("click",goBack);
+    window.addEventListener("popstate",function(){ if(open) closeExplore(); });
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&open) goBack(); });
+    if(location.hash==="#explore"){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} }
+  })();
 
   /* floating rsvp button: show after the hero, hide once the reply card is near */
   var floatBtn=document.querySelector(".rsvp-float"), rsvpSec=document.getElementById("rsvp");

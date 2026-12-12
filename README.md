@@ -2,8 +2,7 @@
 
 A single-page wedding invitation site for Pratibha & Sumit · 31 January 2027 · Talai Bagh, Jaipur.
 
-- `index.html` — the main invitation (self-contained; fonts from Google Fonts, everything else inline)
-- `explore-jaipur.html` — a guide page for guests (places, food, shops); linked from the FAQ, with a back button
+- `index.html` — the whole site, self-contained (fonts from Google Fonts, everything else inline). Includes the "Explore Jaipur" guest guide as an in-page overlay (opened from the FAQ) so the music keeps playing — no page navigation.
 - `talai-bagh.jpg` — venue photo
 - `favicon.svg` — flower tab icon
 - `songs/` — music for the bottom player (add `songs/1.mp3` … `songs/10.mp3`; optional)
