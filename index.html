@@ -433,7 +433,7 @@
 
   /* venue photo */
   .venue-photo { margin:0; position:relative; border-radius:3px; overflow:hidden; border:1px solid var(--border); box-shadow:0 20px 48px -30px var(--shadow); }
-  .venue-photo img { width:100%; height:100%; aspect-ratio:4 / 3; object-fit:cover; display:block; }
+  .venue-photo img { width:100%; height:100%; aspect-ratio:2 / 3; object-fit:cover; display:block; }
   .venue-photo::after { content:""; position:absolute; inset:10px; border:1px solid var(--gold-pale); opacity:.45; border-radius:2px; pointer-events:none; }
 
   /* hero rsvp button */
@@ -528,6 +528,45 @@
   .explore .where svg { width:14px; height:14px; margin-top:2px; flex:none; color:var(--gold); }
   .ex-tip { margin-top:16px; padding:14px 16px; border-left:3px solid var(--gold-soft); background:color-mix(in srgb, var(--gold) 8%, transparent);
     border-radius:0 10px 10px 0; color:var(--ink-soft); font-size:.9rem; }
+
+  /* ── one-time 90s-song hint bubble ── */
+  .pl-hint{ position:fixed; z-index:61; right:14px; bottom:82px; max-width:248px;
+    background:var(--rose); color:var(--paper-2); padding:12px 15px; border-radius:13px;
+    font-family:"Manrope",sans-serif; font-size:.82rem; line-height:1.5; letter-spacing:.01em;
+    box-shadow:0 16px 36px -14px var(--shadow-strong); cursor:pointer;
+    opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .45s ease; }
+  .pl-hint.show{ opacity:1; transform:translateY(0); }
+  .pl-hint[hidden]{ display:none; }
+  .pl-hint b{ font-weight:700; }
+  .pl-hint::after{ content:""; position:absolute; bottom:-6px; right:58px; width:13px; height:13px;
+    background:var(--rose); transform:rotate(45deg); border-radius:0 0 3px 0; }
+  .pl-hint .ph-skip{ display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px;
+    vertical-align:-4px; margin:0 1px; border-radius:5px; background:rgba(255,255,255,.2); }
+  .pl-hint .ph-skip svg{ width:12px; height:12px; }
+  @media (max-width:520px){ .pl-hint{ right:10px; left:10px; max-width:none; bottom:76px; } .pl-hint::after{ right:72px; } }
+  .player .pl-btn.hint-pulse{ color:var(--rose); animation:plPulse 1.15s ease-in-out infinite; }
+  @keyframes plPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.26); } }
+
+  /* ── guest wishes: submit form + floating bubbles ── */
+  .wish-form{ max-width:520px; margin:30px auto 0; display:flex; flex-direction:column; gap:16px; }
+  .wish-form .field{ display:flex; flex-direction:column; gap:7px; }
+  .wish-form textarea{ resize:vertical; min-height:74px; }
+  .wish-form .btn{ align-self:center; margin-top:2px; }
+  .wish-note{ text-align:center; color:var(--sage-deep); font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.1rem; margin:0; }
+  .wish-note[hidden]{ display:none; }
+  .wish-layer{ position:fixed; inset:0; z-index:30; pointer-events:none; overflow:hidden; }
+  .wish-bubble{ position:absolute; bottom:-130px; max-width:min(242px,66vw); pointer-events:none; will-change:transform,opacity;
+    background:var(--paper-2); color:var(--ink); border:1px solid var(--border);
+    box-shadow:0 14px 34px -16px var(--shadow-strong); border-radius:16px 16px 16px 5px; padding:11px 15px; opacity:0; }
+  .wish-bubble .wm{ display:block; font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.04rem; line-height:1.4; color:var(--ink); }
+  .wish-bubble .wb{ display:block; margin-top:5px; font-family:"Manrope",sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:.52rem; color:var(--gold); }
+  .wish-bubble.go{ animation:wishRise var(--dur,14s) linear forwards; }
+  @keyframes wishRise{
+    0%{ transform:translate3d(0,0,0); opacity:0; }
+    8%{ opacity:1; }
+    86%{ opacity:1; }
+    100%{ transform:translate3d(var(--drift,0px), calc(-100vh - 230px), 0); opacity:0; }
+  }
 </style>
 </head>
 <body class="locked">
@@ -761,7 +800,7 @@
       <p>A heritage garden palace, its ivory arcades and charbagh lawns glowing gold at dusk.</p>
     </div>
     <div class="venue-grid">
-      <div class="venue-media reveal"><figure class="venue-photo"><img src="talai-bagh.jpg" alt="Talai Bagh — the heritage haveli with its arched balconies and lawns" loading="lazy"></figure></div>
+      <div class="venue-media reveal"><figure class="venue-photo"><img src="talai-bagh.jpg" alt="Talai Bagh — the heritage haveli courtyard with its tiered fountain, arched balconies and carved façade" loading="lazy"></figure></div>
       <div class="venue-copy reveal">
         <p class="eyebrow">The Venue</p>
         <h3>Talai Bagh</h3>
@@ -814,9 +853,13 @@
     </div>
 
     <div class="family-grid">
-      <div class="fam reveal"><p class="k">The Bride's Family</p><p class="nm">Ankita</p><p class="rel">Sister</p><a href="tel:+917387503616">+91 73875 03616</a></div>
+      <div class="fam reveal"><p class="k">The Bride's Family</p>
+        <p class="nm">Ankita</p><p class="rel">Sister</p><a href="tel:+917387503616">+91 73875 03616</a>
+        <p class="nm nm2">Falguni</p><p class="rel">Sister</p><a href="tel:+919399373937">+91 93993 73937</a>
+      </div>
       <div class="fam reveal"><p class="k">The Groom's Family</p>
-        <p class="nm">Sarita / Suman</p><p class="rel">Sister</p><a href="tel:+919694866205">+91 96948 66205</a>
+        <p class="nm">Suman</p><p class="rel">Sister</p><a href="tel:+919694866205">+91 96948 66205</a>
+        <p class="nm nm2">Mayank</p><p class="rel">Brother</p><a href="tel:+919829465157">+91 98294 65157</a>
       </div>
     </div>
   </div>
@@ -826,7 +869,6 @@
 <section id="rsvp" class="block" style="background:var(--paper-4); border-block:1px solid var(--hair)">
   <div class="wrap">
     <div class="rsvp-intro reveal">
-      <p class="eyebrow">The last card in the envelope</p>
       <p class="rsvp-script">Will you join us?</p>
       <p class="eyebrow" style="letter-spacing:.3em; color:var(--gold)">Kindly reply by 10 January 2027</p>
       <p style="margin-top:18px">We would be honoured by your presence. Open your reply card and let us know who's coming.</p>
@@ -855,6 +897,23 @@
         <div class="contact" id="rsvpContact" hidden><code id="contactNum">+91 73875 03616</code><button class="copy-btn" type="button" data-copy="#contactNum">Copy</button></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ╌╌ WISHES / GUESTBOOK ╌╌ -->
+<section id="wishes" class="block">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">A note for the couple</p>
+      <h2 class="title">Blessings &amp; Wishes</h2>
+      <p class="lede" style="margin:12px auto 0;">Leave a line for Pratibha &amp; Sumit — your wish drifts up across the page for everyone to share.</p>
+    </div>
+    <form id="wishForm" class="wish-form reveal" novalidate>
+      <div class="field"><label for="w-name">Your name</label><input id="w-name" type="text" autocomplete="name" placeholder="e.g. Ananya" maxlength="60"></div>
+      <div class="field"><label for="w-msg">Your wish</label><textarea id="w-msg" rows="3" placeholder="Wishing you a lifetime of love and laughter…" maxlength="240"></textarea></div>
+      <button class="btn btn-solid" type="submit">Send your wish</button>
+      <p class="wish-note" id="wishNote" hidden>Thank you — your blessing is floating up now ✨</p>
+    </form>
   </div>
 </section>
 
@@ -933,6 +992,14 @@
     </section>
   </div>
 </section>
+
+<!-- floating guest wishes rise up through here -->
+<div class="wish-layer" id="wishLayer" aria-hidden="true"></div>
+
+<!-- one-time nudge toward the 90s tracks -->
+<div class="pl-hint" id="plHint" hidden role="status">
+  Feeling the '90s? Tap <span class="ph-skip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></span> <b>Next</b> for the next song.
+</div>
 
 <!-- bottom music player -->
 <div class="player" id="player" hidden>
@@ -1180,6 +1247,102 @@
   floatToggle();
   window.addEventListener("scroll",floatToggle,{passive:true});
   window.addEventListener("resize",floatToggle,{passive:true});
+
+  /* ── one-time hint: nudge guests to try a 90s track via the player's Next button ── */
+  (function(){
+    var hint=document.getElementById("plHint"), nextBtn=document.getElementById("plNext");
+    if(!hint||!nextBtn) return;
+    var SEEN="supra-90s-hint", done=false, hideTimer=null;
+    try{ if(localStorage.getItem(SEEN)==="1") done=true; }catch(e){}
+    function dismiss(){
+      if(done && hint.hidden) return;
+      done=true; try{ localStorage.setItem(SEEN,"1"); }catch(e){}
+      clearTimeout(hideTimer);
+      hint.classList.remove("show"); nextBtn.classList.remove("hint-pulse");
+      setTimeout(function(){ hint.hidden=true; }, 480);
+      window.removeEventListener("scroll",onScroll);
+    }
+    function reveal(){
+      if(done || !hint.hidden) return;
+      if(!body.classList.contains("has-player")) return;   /* only once the player bar is up */
+      hint.hidden=false;
+      requestAnimationFrame(function(){ hint.classList.add("show"); });
+      if(!reduce) nextBtn.classList.add("hint-pulse");
+      hideTimer=setTimeout(dismiss, 9000);
+    }
+    function onScroll(){ if(done) return; if((window.pageYOffset||0) > window.innerHeight*0.75) reveal(); }
+    hint.addEventListener("click",dismiss);
+    nextBtn.addEventListener("click",dismiss);
+    window.addEventListener("scroll",onScroll,{passive:true});
+  })();
+
+  /* ── guest wishes: submit to the same sheet, and float everyone's notes up the page ── */
+  (function(){
+    var layer=document.getElementById("wishLayer"), wform=document.getElementById("wishForm"), wnote=document.getElementById("wishNote");
+    var wishes=[], queue=[], ri=0, live=0, MAX=3;
+    function clean(s){ return (s||"").toString().replace(/\s+/g," ").trim(); }
+
+    /* read back via JSONP — a plain Apps Script GET can't send CORS headers */
+    function fetchWishes(){
+      if(!RSVP_ENDPOINT) return;
+      var cbName="__wish_"+Date.now()+"_"+Math.floor(Math.random()*1e4);
+      var s=document.createElement("script"), timer;
+      function cleanup(){ try{ delete window[cbName]; }catch(e){ window[cbName]=undefined; } if(s&&s.parentNode) s.parentNode.removeChild(s); clearTimeout(timer); }
+      window[cbName]=function(data){ if(data&&data.length){ wishes=data.filter(function(w){ return w&&clean(w.message); }); } cleanup(); };
+      timer=setTimeout(cleanup, 12000); s.onerror=cleanup;
+      s.src=RSVP_ENDPOINT+"?action=messages&callback="+cbName+"&t="+Date.now();
+      document.body.appendChild(s);
+    }
+    function spawn(w){
+      if(!layer||!w) return;
+      var b=document.createElement("div"); b.className="wish-bubble";
+      var m=document.createElement("span"); m.className="wm"; m.textContent="“"+clean(w.message)+"”"; b.appendChild(m);
+      var who=clean(w.name);
+      if(who){ var by=document.createElement("span"); by.className="wb"; by.textContent="— "+who; b.appendChild(by); }
+      var vw=window.innerWidth||360, leftMax=Math.max(10, vw-260);
+      var left=Math.min(10+Math.random()*leftMax, vw-120);
+      b.style.left=left+"px";
+      b.style.setProperty("--drift",(Math.random()*120-60).toFixed(0)+"px");
+      b.style.setProperty("--dur",(12+Math.random()*5).toFixed(1)+"s");
+      layer.appendChild(b); live++;
+      requestAnimationFrame(function(){ b.classList.add("go"); });
+      b.addEventListener("animationend",function(){ if(b.parentNode) b.parentNode.removeChild(b); live--; });
+    }
+    function canFloat(){
+      if(reduce||document.hidden) return false;
+      if(body.classList.contains("explore-open")) return false;
+      if(cover && !cover.classList.contains("gone")) return false;
+      return true;
+    }
+    function tick(){
+      if(live>=MAX || !canFloat()) return;
+      var w=null;
+      if(queue.length) w=queue.shift();
+      else if(wishes.length){ w=wishes[ri%wishes.length]; ri++; }
+      if(w) spawn(w);
+    }
+    if(layer && !reduce){ fetchWishes(); setInterval(tick, 4600); setInterval(fetchWishes, 90000); }
+
+    function sendWish(data){
+      if(!RSVP_ENDPOINT) return;
+      try{
+        var b=new URLSearchParams(); b.append("type","message");
+        Object.keys(data).forEach(function(k){ b.append(k,data[k]); });
+        fetch(RSVP_ENDPOINT,{method:"POST",mode:"no-cors",body:b}).catch(function(){});
+      }catch(e){}
+    }
+    if(wform) wform.addEventListener("submit",function(e){
+      e.preventDefault();
+      var nmEl=document.getElementById("w-name"), msEl=document.getElementById("w-msg");
+      var nm=clean(nmEl&&nmEl.value), ms=clean(msEl&&msEl.value);
+      if(!ms){ if(msEl) msEl.focus(); return; }
+      sendWish({ name:nm, message:ms });
+      queue.push({ name:nm, message:ms });            /* float the guest's own wish right away */
+      if(wnote) wnote.hidden=false;
+      if(nmEl) nmEl.value=""; if(msEl) msEl.value="";
+      setTimeout(function(){ if(wnote) wnote.hidden=true; }, 6000);
+    });
+  })();
 })();
 </script>
 </body>

@@ -6,8 +6,15 @@ A single-page wedding invitation site for Pratibha & Sumit · 31 January 2027 ·
 - `talai-bagh.jpg` — venue photo
 - `favicon.svg` — flower tab icon
 - `songs/` — music for the bottom player (add `songs/1.mp3` … `songs/10.mp3`; optional)
+- `google-apps-script.gs` — the Apps Script behind the RSVP form **and** the guest wishes (not served; paste into the Sheet's Apps Script and deploy)
 
 Deployed with Vercel. The RSVP form posts to a Google Apps Script web app that appends responses to a Google Sheet.
+
+## Guest wishes (the floating bubbles)
+
+Guests can leave a short wish in the **Blessings & Wishes** section; it floats up across the page as a bubble, and everyone's recent wishes drift by on each visit. Wishes are stored in a **Messages** tab of the same Google Sheet and read back via JSONP.
+
+For the bubbles to show real wishes, the Apps Script must be redeployed with the version in `google-apps-script.gs` (it adds a `Messages` tab + a `doGet` feed). Edit the **existing** deployment (keep the same `/exec` URL) so `RSVP_ENDPOINT` in `index.html` doesn't need to change. Until then, submitting still works and a guest sees their own wish float, but others' wishes won't load.
 
 ## Adding music
 
