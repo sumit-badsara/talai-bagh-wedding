@@ -18,8 +18,24 @@
  *    into RSVP_ENDPOINT in index.html.)
  */
 
-var MESSAGES_SHEET = 'Messages';
-var MAX_FEED = 60; // how many recent wishes the site may pull
+var MESSAGES_SHEET = 'Messages';   // guest wishes go here (this tab is created automatically)
+var RSVP_SHEET     = '';           // Leave '' to use your existing RSVP tab (the first tab
+                                   // that isn't "Messages"). OR, to be explicit, set it to the
+                                   // exact name of your RSVP tab, e.g. 'Sheet1' or 'Responses'.
+var MAX_FEED = 60;                 // how many recent wishes the site may pull
+
+// Picks the RSVP tab, kept strictly separate from the Messages tab.
+function rsvpSheet_(ss) {
+  if (RSVP_SHEET) {
+    var byName = ss.getSheetByName(RSVP_SHEET);
+    if (byName) return byName;
+  }
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].getName() !== MESSAGES_SHEET) return sheets[i]; // first non-Messages tab
+  }
+  return sheets[0];
+}
 
 function doPost(e) {
   try {
@@ -27,6 +43,7 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if ((p.type || '') === 'message') {
+      // --- Guest wishes -> the "Messages" tab ---
       var sh = ss.getSheetByName(MESSAGES_SHEET) || ss.insertSheet(MESSAGES_SHEET);
       if (sh.getLastRow() === 0) sh.appendRow(['Timestamp', 'Name', 'Message']);
       sh.appendRow([
@@ -37,8 +54,8 @@ function doPost(e) {
       return ContentService.createTextOutput('ok');
     }
 
-    // Otherwise it's an RSVP — goes to the first tab, same as before.
-    var rs = ss.getSheets()[0];
+    // --- RSVP -> your existing RSVP tab (never the Messages tab) ---
+    var rs = rsvpSheet_(ss);
     rs.appendRow([
       new Date(),
       p.name || '',
