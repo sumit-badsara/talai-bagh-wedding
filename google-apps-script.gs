@@ -23,6 +23,22 @@ var RSVP_SHEET     = '';           // Leave '' to use your existing RSVP tab (th
                                    // that isn't "Messages"). OR, to be explicit, set it to the
                                    // exact name of your RSVP tab, e.g. 'Sheet1' or 'Responses'.
 var MAX_FEED = 60;                 // how many recent wishes the site may pull
+var DEDUP_WINDOW_MS = 60 * 1000;   // drop an identical name+message resubmitted within this window
+
+// True if the same name + message was already saved within DEDUP_WINDOW_MS.
+function isDuplicateWish_(sh, name, message) {
+  var last = sh.getLastRow();
+  if (last < 2) return false;
+  var scan = Math.min(last - 1, 25);            // check only the most recent wishes
+  var rows = sh.getRange(last - scan + 1, 1, scan, 3).getValues(); // Timestamp, Name, Message
+  var cutoff = Date.now() - DEDUP_WINDOW_MS;
+  for (var i = 0; i < rows.length; i++) {
+    var ts = rows[i][0];
+    var t = (ts instanceof Date) ? ts.getTime() : new Date(ts).getTime();
+    if (t >= cutoff && String(rows[i][1]) === name && String(rows[i][2]) === message) return true;
+  }
+  return false;
+}
 
 // Picks the RSVP tab, kept strictly separate from the Messages tab.
 function rsvpSheet_(ss) {
@@ -46,11 +62,10 @@ function doPost(e) {
       // --- Guest wishes -> the "Messages" tab ---
       var sh = ss.getSheetByName(MESSAGES_SHEET) || ss.insertSheet(MESSAGES_SHEET);
       if (sh.getLastRow() === 0) sh.appendRow(['Timestamp', 'Name', 'Message']);
-      sh.appendRow([
-        new Date(),
-        String(p.name || '').slice(0, 80),
-        String(p.message || '').slice(0, 280)
-      ]);
+      var nm = String(p.name || '').slice(0, 80);
+      var msg = String(p.message || '').slice(0, 280);
+      if (isDuplicateWish_(sh, nm, msg)) return ContentService.createTextOutput('ok'); // skip dup within 60s
+      sh.appendRow([new Date(), nm, msg]);
       return ContentService.createTextOutput('ok');
     }
 

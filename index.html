@@ -1031,6 +1031,10 @@
   var root=document.documentElement, body=document.body;
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* always open at the top on refresh — don't let the browser restore a mid-page scroll */
+  if("scrollRestoration" in history){ try{ history.scrollRestoration="manual"; }catch(e){} }
+  window.addEventListener("load",function(){ if(!location.hash){ window.scrollTo(0,0); } });
+
   /* theme */
   var KEY="supra-theme";
   function stored(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
@@ -1059,29 +1063,43 @@
     if(!el||!aud||!PLAYLIST.length) return { start:function(){}, prime:function(){} };
     var elTitle=document.getElementById("plTitle"), elArtist=document.getElementById("plArtist"),
         fill=document.getElementById("plFill"), bar=document.getElementById("plBar");
-    var idx=0, started=false, shown=false, tries=0;
+    var idx=0, started=false, shown=false, tries=0, seekTo=0, lastSave=0;
+    var PKEY="supra-player";
+    /* restore the track, position and mute from the last visit (playback itself can't auto-start — browsers block that) */
+    try{
+      var s=JSON.parse(localStorage.getItem(PKEY)||"null");
+      if(s){
+        if(typeof s.idx==="number" && s.idx>=0 && s.idx<PLAYLIST.length) idx=s.idx;
+        if(typeof s.time==="number" && s.time>1) seekTo=s.time;
+        if(s.muted){ aud.muted=true; el.classList.add("muted"); }
+      }
+    }catch(e){}
+    function save(){ try{ localStorage.setItem(PKEY, JSON.stringify({ idx:idx, time:(aud.currentTime||seekTo||0), muted:!!aud.muted, playing:!aud.paused })); }catch(e){} }
     function show(){ if(shown) return; shown=true; el.hidden=false; body.classList.add("has-player"); }
     function render(){ var t=PLAYLIST[idx]||{}; elTitle.textContent=t.title||"—"; elArtist.textContent=t.artist||""; }
-    function load(play){ var t=PLAYLIST[idx]; if(!t) return; aud.src=t.src; render(); if(play){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } }
+    function load(play){ var t=PLAYLIST[idx]; if(!t) return; aud.src=t.src; render(); save(); if(play){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } }
     /* begin() loads + plays the first track on the very first control press; returns true if it just did */
     function begin(){ if(started) return false; started=true; tries=0; load(true); return true; }
     function toggle(){ if(begin()) return; if(aud.paused){ var p=aud.play(); if(p&&p["catch"]) p["catch"](function(){}); } else { aud.pause(); } }
-    function next(){ if(begin()) return; idx=(idx+1)%PLAYLIST.length; load(true); }
-    function prev(){ if(begin()) return; if(aud.currentTime>3){ aud.currentTime=0; return; } idx=(idx-1+PLAYLIST.length)%PLAYLIST.length; load(true); }
-    aud.addEventListener("playing",function(){ tries=0; show(); el.classList.add("playing"); });
-    aud.addEventListener("pause",function(){ el.classList.remove("playing"); });
+    function next(){ if(begin()) return; seekTo=0; idx=(idx+1)%PLAYLIST.length; load(true); }
+    function prev(){ if(begin()) return; if(aud.currentTime>3){ aud.currentTime=0; return; } seekTo=0; idx=(idx-1+PLAYLIST.length)%PLAYLIST.length; load(true); }
+    /* resume at the saved position once the track's metadata is ready */
+    aud.addEventListener("loadedmetadata",function(){ if(seekTo>0 && seekTo<(aud.duration||1e9)){ try{ aud.currentTime=seekTo; }catch(e){} } seekTo=0; });
+    aud.addEventListener("playing",function(){ tries=0; show(); el.classList.add("playing"); save(); });
+    aud.addEventListener("pause",function(){ el.classList.remove("playing"); save(); });
     aud.addEventListener("ended",next);
-    aud.addEventListener("error",function(){ if(!started) return; tries++; if(tries>=PLAYLIST.length) return; idx=(idx+1)%PLAYLIST.length; load(true); });
-    aud.addEventListener("timeupdate",function(){ if(aud.duration){ fill.style.width=(aud.currentTime/aud.duration*100)+"%"; } });
+    aud.addEventListener("error",function(){ if(!started) return; tries++; if(tries>=PLAYLIST.length) return; seekTo=0; idx=(idx+1)%PLAYLIST.length; load(true); });
+    aud.addEventListener("timeupdate",function(){ if(aud.duration){ fill.style.width=(aud.currentTime/aud.duration*100)+"%"; } var now=Date.now(); if(now-lastSave>3000){ lastSave=now; save(); } });
+    window.addEventListener("pagehide",save);
     document.getElementById("plPlay").addEventListener("click",toggle);
     document.getElementById("plNext").addEventListener("click",next);
     document.getElementById("plPrev").addEventListener("click",prev);
-    document.getElementById("plMute").addEventListener("click",function(){ aud.muted=!aud.muted; el.classList.toggle("muted",aud.muted); });
+    document.getElementById("plMute").addEventListener("click",function(){ aud.muted=!aud.muted; el.classList.toggle("muted",aud.muted); save(); });
     document.getElementById("plClose").addEventListener("click",function(){ aud.pause(); el.hidden=true; body.classList.remove("has-player"); });
-    bar.addEventListener("click",function(e){ if(!aud.duration) return; var r=bar.getBoundingClientRect(); aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration; });
+    bar.addEventListener("click",function(e){ if(!aud.duration) return; var r=bar.getBoundingClientRect(); aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration; save(); });
     return {
       start:function(){ show(); begin(); },                 /* cover opened: show the bar and play */
-      prime:function(){ show(); render(); }                  /* returning visit: show the bar, paused and ready */
+      prime:function(){ show(); render(); }                  /* returning visit: restored track shown, paused — plays from the saved spot on first press */
     };
   })();
   function startMusic(){ player.start(); }
@@ -1331,16 +1349,19 @@
         fetch(RSVP_ENDPOINT,{method:"POST",mode:"no-cors",body:b}).catch(function(){});
       }catch(e){}
     }
+    var lastWishKey="", lastWishAt=0;
     if(wform) wform.addEventListener("submit",function(e){
       e.preventDefault();
       var nmEl=document.getElementById("w-name"), msEl=document.getElementById("w-msg");
       var nm=clean(nmEl&&nmEl.value), ms=clean(msEl&&msEl.value);
       if(!ms){ if(msEl) msEl.focus(); return; }
+      var key=nm.toLowerCase()+"\u0000"+ms.toLowerCase(), now=Date.now();
+      function thanks(){ if(nmEl) nmEl.value=""; if(msEl) msEl.value=""; if(wnote) wnote.hidden=false; setTimeout(function(){ if(wnote) wnote.hidden=true; }, 6000); }
+      if(key===lastWishKey && (now-lastWishAt)<60000){ thanks(); return; }  /* same wish within 60s — don't resend or re-float */
+      lastWishKey=key; lastWishAt=now;
       sendWish({ name:nm, message:ms });
       queue.push({ name:nm, message:ms });            /* float the guest's own wish right away */
-      if(wnote) wnote.hidden=false;
-      if(nmEl) nmEl.value=""; if(msEl) msEl.value="";
-      setTimeout(function(){ if(wnote) wnote.hidden=true; }, 6000);
+      thanks();
     });
   })();
 })();
