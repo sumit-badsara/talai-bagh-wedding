@@ -547,26 +547,13 @@
   .player .pl-btn.hint-pulse{ color:var(--rose); animation:plPulse 1.15s ease-in-out infinite; }
   @keyframes plPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.26); } }
 
-  /* ── guest wishes: submit form + floating bubbles ── */
+  /* ── guest wishes: submit form ── */
   .wish-form{ max-width:520px; margin:30px auto 0; display:flex; flex-direction:column; gap:16px; }
   .wish-form .field{ display:flex; flex-direction:column; gap:7px; }
   .wish-form textarea{ resize:vertical; min-height:74px; }
   .wish-form .btn{ align-self:center; margin-top:2px; }
   .wish-note{ text-align:center; color:var(--sage-deep); font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.1rem; margin:0; }
   .wish-note[hidden]{ display:none; }
-  .wish-layer{ position:fixed; inset:0; z-index:30; pointer-events:none; overflow:hidden; }
-  .wish-bubble{ position:absolute; bottom:-130px; max-width:min(242px,66vw); pointer-events:none; will-change:transform,opacity;
-    background:var(--paper-2); color:var(--ink); border:1px solid var(--border);
-    box-shadow:0 14px 34px -16px var(--shadow-strong); border-radius:16px 16px 16px 5px; padding:11px 15px; opacity:0; }
-  .wish-bubble .wm{ display:block; font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.04rem; line-height:1.4; color:var(--ink); }
-  .wish-bubble .wb{ display:block; margin-top:5px; font-family:"Manrope",sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:.52rem; color:var(--gold); }
-  .wish-bubble.go{ animation:wishRise var(--dur,14s) linear forwards; }
-  @keyframes wishRise{
-    0%{ transform:translate3d(0,0,0); opacity:0; }
-    8%{ opacity:1; }
-    86%{ opacity:1; }
-    100%{ transform:translate3d(var(--drift,0px), calc(-100vh - 230px), 0); opacity:0; }
-  }
 </style>
 </head>
 <body class="locked">
@@ -906,13 +893,13 @@
     <div class="sec-head reveal">
       <p class="eyebrow">A note for the couple</p>
       <h2 class="title">Blessings &amp; Wishes</h2>
-      <p class="lede" style="margin:12px auto 0;">Leave a line for Pratibha &amp; Sumit — your wish drifts up across the page for everyone to share.</p>
+      <p class="lede" style="margin:12px auto 0;">Leave a line for Pratibha &amp; Sumit — we’ll treasure every word.</p>
     </div>
     <form id="wishForm" class="wish-form reveal" novalidate>
       <div class="field"><label for="w-name">Your name</label><input id="w-name" type="text" autocomplete="name" placeholder="e.g. Ananya" maxlength="60"></div>
       <div class="field"><label for="w-msg">Your wish</label><textarea id="w-msg" rows="3" placeholder="Wishing you a lifetime of love and laughter…" maxlength="240"></textarea></div>
       <button class="btn btn-solid" type="submit">Send your wish</button>
-      <p class="wish-note" id="wishNote" hidden>Thank you — your blessing is floating up now ✨</p>
+      <p class="wish-note" id="wishNote" hidden>Thank you — your blessing has been sent ✨</p>
     </form>
   </div>
 </section>
@@ -992,9 +979,6 @@
     </section>
   </div>
 </section>
-
-<!-- floating guest wishes rise up through here -->
-<div class="wish-layer" id="wishLayer" aria-hidden="true"></div>
 
 <!-- one-time nudge toward the 90s tracks -->
 <div class="pl-hint" id="plHint" hidden role="status">
@@ -1294,52 +1278,10 @@
     window.addEventListener("scroll",onScroll,{passive:true});
   })();
 
-  /* ── guest wishes: submit to the same sheet, and float everyone's notes up the page ── */
+  /* ── guest wishes: submit to the same sheet (not shown on the page) ── */
   (function(){
-    var layer=document.getElementById("wishLayer"), wform=document.getElementById("wishForm"), wnote=document.getElementById("wishNote");
-    var wishes=[], queue=[], ri=0, live=0, MAX=3;
+    var wform=document.getElementById("wishForm"), wnote=document.getElementById("wishNote");
     function clean(s){ return (s||"").toString().replace(/\s+/g," ").trim(); }
-
-    /* read back via JSONP — a plain Apps Script GET can't send CORS headers */
-    function fetchWishes(){
-      if(!RSVP_ENDPOINT) return;
-      var cbName="__wish_"+Date.now()+"_"+Math.floor(Math.random()*1e4);
-      var s=document.createElement("script"), timer;
-      function cleanup(){ try{ delete window[cbName]; }catch(e){ window[cbName]=undefined; } if(s&&s.parentNode) s.parentNode.removeChild(s); clearTimeout(timer); }
-      window[cbName]=function(data){ if(data&&data.length){ wishes=data.filter(function(w){ return w&&clean(w.message); }); } cleanup(); };
-      timer=setTimeout(cleanup, 12000); s.onerror=cleanup;
-      s.src=RSVP_ENDPOINT+"?action=messages&callback="+cbName+"&t="+Date.now();
-      document.body.appendChild(s);
-    }
-    function spawn(w){
-      if(!layer||!w) return;
-      var b=document.createElement("div"); b.className="wish-bubble";
-      var m=document.createElement("span"); m.className="wm"; m.textContent="“"+clean(w.message)+"”"; b.appendChild(m);
-      var who=clean(w.name);
-      if(who){ var by=document.createElement("span"); by.className="wb"; by.textContent="— "+who; b.appendChild(by); }
-      var vw=window.innerWidth||360, leftMax=Math.max(10, vw-260);
-      var left=Math.min(10+Math.random()*leftMax, vw-120);
-      b.style.left=left+"px";
-      b.style.setProperty("--drift",(Math.random()*120-60).toFixed(0)+"px");
-      b.style.setProperty("--dur",(12+Math.random()*5).toFixed(1)+"s");
-      layer.appendChild(b); live++;
-      requestAnimationFrame(function(){ b.classList.add("go"); });
-      b.addEventListener("animationend",function(){ if(b.parentNode) b.parentNode.removeChild(b); live--; });
-    }
-    function canFloat(){
-      if(reduce||document.hidden) return false;
-      if(body.classList.contains("explore-open")) return false;
-      if(cover && !cover.classList.contains("gone")) return false;
-      return true;
-    }
-    function tick(){
-      if(live>=MAX || !canFloat()) return;
-      var w=null;
-      if(queue.length) w=queue.shift();
-      else if(wishes.length){ w=wishes[ri%wishes.length]; ri++; }
-      if(w) spawn(w);
-    }
-    if(layer && !reduce){ fetchWishes(); setInterval(tick, 4600); setInterval(fetchWishes, 90000); }
 
     function sendWish(data){
       if(!RSVP_ENDPOINT) return;
@@ -1357,10 +1299,9 @@
       if(!ms){ if(msEl) msEl.focus(); return; }
       var key=nm.toLowerCase()+"\u0000"+ms.toLowerCase(), now=Date.now();
       function thanks(){ if(nmEl) nmEl.value=""; if(msEl) msEl.value=""; if(wnote) wnote.hidden=false; setTimeout(function(){ if(wnote) wnote.hidden=true; }, 6000); }
-      if(key===lastWishKey && (now-lastWishAt)<60000){ thanks(); return; }  /* same wish within 60s — don't resend or re-float */
+      if(key===lastWishKey && (now-lastWishAt)<60000){ thanks(); return; }  /* same wish within 60s — don't resend */
       lastWishKey=key; lastWishAt=now;
       sendWish({ name:nm, message:ms });
-      queue.push({ name:nm, message:ms });            /* float the guest's own wish right away */
       thanks();
     });
   })();
