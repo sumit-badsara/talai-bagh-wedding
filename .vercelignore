@@ -1,0 +1,3 @@
+# The planner in /planner is its own Vercel project (see planner/README.md).
+# This keeps it off the invitation site.
+/planner

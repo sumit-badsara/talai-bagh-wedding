@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+.local/
+.env*
+public/vendor/
+# Event details stay out of this public repo.
+planner-import*.json
