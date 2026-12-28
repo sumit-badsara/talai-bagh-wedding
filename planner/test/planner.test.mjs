@@ -2,7 +2,7 @@
 // real @vercel/blob library talking to a stand-in for Vercel's servers.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -14,7 +14,8 @@ const login = await import('../api/login.js');
 const plan = await import('../api/plan.js');
 const photos = await import('../api/photos.js');
 const photo = await import('../api/photo.js');
-const { checkRoom, emptyState, LIMITS } = await import('../lib/plan.js');
+const edit = await import('../api/edit.js');
+const { checkRoom, cleanPlan, countSaves, emptyState, LIMITS, upgrade } = await import('../lib/plan.js');
 
 const site = 'https://planner.example';
 const sample = { title: 'Sample', events: [{ id: 'one', title: 'One', date: '2030-01-01', steps: [{ id: 'one-a', title: 'A' }, { id: 'one-b', title: 'B' }] }] };
@@ -26,6 +27,13 @@ const call = (handler, path, { method = 'GET', body, headers = {}, signedIn = tr
 const signIn = (username, password) => call(login.POST, '/api/login', { method: 'POST', body: JSON.stringify({ username, password }), signedIn: false });
 const load = (body = sample) => call(plan.PUT, '/api/plan', { method: 'PUT', body: JSON.stringify(body) });
 const read = async () => (await call(plan.GET, '/api/plan')).json();
+const change = (body) => call(edit.POST, '/api/edit', { method: 'POST', body: JSON.stringify(body) });
+const changed = async (body) => {
+  const answer = await change(body);
+  assert.equal(answer.status, 200, JSON.stringify(body));
+  return answer.json();
+};
+const ids = (state) => state.plan.events[0].steps.map((step) => step.id);
 const add = (on, full = jpeg(), thumb = jpeg(50)) => {
   const form = new FormData();
   form.set('full', new Blob([full]), 'full.jpg');
@@ -89,7 +97,7 @@ describe('sign in', () => {
   test('nothing is readable or changeable without signing in', async () => {
     for (const [handler, method, path] of [
       [plan.GET, 'GET', '/api/plan'], [plan.PUT, 'PUT', '/api/plan'], [photos.POST, 'POST', '/api/photos?on=one'],
-      [photos.DELETE, 'DELETE', '/api/photos?id=x'], [photo.GET, 'GET', '/api/photo?id=x'],
+      [photos.DELETE, 'DELETE', '/api/photos?id=x'], [edit.POST, 'POST', '/api/edit'], [photo.GET, 'GET', '/api/photo?id=x'],
     ]) {
       assert.equal((await call(handler, path, { method, signedIn: false })).status, 401, `${method} ${path}`);
     }
@@ -151,7 +159,7 @@ for (const kind of ['local folder', 'Vercel Blob library']) {
     });
 
     test('starts empty, then holds the loaded plan', async () => {
-      assert.deepEqual(await read(), { plan: null, photos: [] });
+      assert.deepEqual(await read(), { plan: null, photos: [], comments: [] });
       assert.equal((await load()).status, 200);
       assert.equal((await read()).plan.events[0].steps[1].title, 'B');
     });
@@ -216,21 +224,120 @@ for (const kind of ['local folder', 'Vercel Blob library']) {
       assert.equal((await read()).plan.title, 'Sample');
     });
 
+    test('every part of a moment can be changed, and only what was sent changes', async () => {
+      await load({ ...sample, events: [{ ...sample.events[0], steps: [{ id: 'one-a', title: 'A', what: 'Old', decor: 'Kept' }] }] });
+      await changed({ do: 'editStep', id: 'one-a', fields: { title: 'New', time: '5 PM', what: 'Line one\nLine two' } });
+      const [step] = (await read()).plan.events[0].steps;
+      assert.deepEqual([step.title, step.time, step.what, step.decor], ['New', '5 PM', 'Line one\nLine two', 'Kept']);
+      assert.equal((await change({ do: 'editStep', id: 'one-a', fields: { title: ' ' } })).status, 400);
+      assert.equal((await change({ do: 'editStep', id: 'missing', fields: { title: 'x' } })).status, 404);
+    });
+
+    test('moments can be added, moved and removed', async () => {
+      await load();
+      const { added } = await changed({ do: 'addStep', event: 'one', after: 'one-a', fields: { title: 'Mine' } });
+      assert.deepEqual(ids(await read()), ['one-a', added, 'one-b']);
+      assert.deepEqual(ids(await changed({ do: 'editStep', id: 'one-b', fields: {}, after: '' })), ['one-b', 'one-a', added]);
+      await add(added);
+      await changed({ do: 'addComment', on: added, text: 'Note' });
+      const state = await changed({ do: 'removeStep', id: added });
+      assert.deepEqual(ids(state), ['one-b', 'one-a']);
+      assert.equal(state.photos[0].on, 'one');
+      assert.equal(state.comments[0].on, 'one');
+    });
+
+    test('an event and its side sections can be changed', async () => {
+      await load();
+      await changed({ do: 'editEvent', id: 'one', fields: { place: 'Lawn', date: '2030-02-03', alert: '', notes: [{ title: 'To do', items: ['x', ''] }, { title: '', items: [] }] } });
+      const [event] = (await read()).plan.events;
+      assert.deepEqual([event.title, event.place, event.date, event.notes], ['One', 'Lawn', '2030-02-03', [{ title: 'To do', items: ['x'] }]]);
+      assert.equal((await change({ do: 'editEvent', id: 'one', fields: { date: 'soon' } })).status, 400);
+    });
+
+    test('comments can be added, changed and removed', async () => {
+      await load();
+      const { added } = await changed({ do: 'addComment', on: 'one-a', text: '  *First*\n- idea ' });
+      assert.equal((await read()).comments[0].text, '*First*\n- idea');
+      await changed({ do: 'editComment', id: added, text: 'Second' });
+      const [comment] = (await read()).comments;
+      assert.equal(comment.text, 'Second');
+      assert.ok(comment.edited);
+      assert.equal((await change({ do: 'addComment', on: 'one-a', text: '  ' })).status, 400);
+      assert.equal((await change({ do: 'addComment', on: 'nowhere', text: 'x' })).status, 404);
+      assert.equal((await changed({ do: 'removeComment', id: added })).comments.length, 0);
+    });
+
+    test('people writing at the same moment all keep their comments', async () => {
+      await load();
+      await Promise.all(['a', 'b', 'c', 'd', 'e'].map((text) => changed({ do: 'addComment', on: 'one', text })));
+      assert.deepEqual((await read()).comments.map((comment) => comment.text).sort(), ['a', 'b', 'c', 'd', 'e']);
+    });
+
+    test('unknown or malformed changes are refused', async () => {
+      await load();
+      for (const bad of [null, {}, { do: 'constructor' }, { do: 'toString' }, { do: 'editStep' }, { do: 'editStep', id: 'one-a', fields: { title: {} } }, { do: 'addStep', event: 'one' }]) {
+        assert.ok([400, 404].includes((await change(bad)).status), JSON.stringify(bad));
+      }
+      assert.deepEqual(ids(await read()), ['one-a', 'one-b']);
+    });
+
+    test('a newer file fills in around what people did here', async () => {
+      const file = (...steps) => ({ events: [{ id: 'one', title: 'One', place: 'File place', steps }] });
+      const step = (id, what = 'File text') => ({ id, title: id, what });
+      await load(file(step('a'), step('b'), step('c'), step('d'), step('e')));
+      await changed({ do: 'editStep', id: 'a', fields: { what: 'My text' } });
+      await changed({ do: 'removeStep', id: 'b' });
+      const { added } = await changed({ do: 'addStep', event: 'one', after: 'c', fields: { title: 'Mine' } });
+      await changed({ do: 'addComment', on: 'd', text: 'Keep me' });
+      await changed({ do: 'editEvent', id: 'one', fields: { place: 'My place' } });
+      // The newer file rewrites a and c, drops d (which has a comment) and e, and adds f.
+      await load({ events: [{ id: 'one', title: 'Renamed', place: 'Newer place', steps: [step('a', 'Newer'), step('b'), step('c', 'Newer'), step('f')] }] });
+      const now = await read();
+      const [event] = now.plan.events;
+      assert.deepEqual(ids(now), ['a', 'c', added, 'd', 'f']);
+      assert.deepEqual([event.title, event.place], ['Renamed', 'My place']);
+      assert.deepEqual([event.steps[0].what, event.steps[1].what], ['My text', 'Newer']);
+      assert.equal(now.comments[0].on, 'd');
+    });
+
+    test('an order set here holds when a newer file comes in', async () => {
+      const file = (...names) => ({ events: [{ id: 'one', title: 'One', steps: names.map((id) => ({ id, title: id })) }] });
+      await load(file('a', 'b', 'c'));
+      await changed({ do: 'editStep', id: 'c', fields: {}, after: '' });
+      await load(file('a', 'x', 'b', 'c'));
+      assert.deepEqual(ids(await read()), ['c', 'a', 'x', 'b']);
+    });
+
     if (kind !== 'local folder') {
-      test('a photo costs three uploads, which the 30-day limit counts on', async () => {
+      test('a photo costs three writes and an edit one, which the 30-day limit counts on', async () => {
         await load();
         const start = blob.counts.put;
         await add('one');
         assert.equal(blob.counts.put - start, 3);
+        await changed({ do: 'addComment', on: 'one', text: 'x' });
+        assert.equal(blob.counts.put - start, 4);
       });
     }
   });
 }
 
-test('stops before the free storage allowance runs out', () => {
+test('photos stop before edits do, and both before the free allowance runs out', () => {
   const now = Date.parse('2030-02-15T12:00:00Z');
-  const full = { ...emptyState(), uploads: { '2030-02-01': LIMITS.photosPer30Days } };
-  assert.throws(() => checkRoom(full, 1, now), /30 days/);
-  assert.doesNotThrow(() => checkRoom(full, 1, now + 20 * 864e5));
+  const spent = (n) => ({ ...emptyState(), saves: { '2030-02-01': n } });
+  const photosFull = spent(LIMITS.savesPer30Days * LIMITS.photoShare);
+  assert.throws(() => checkRoom(photosFull, 1, now), /30 days/);
+  assert.doesNotThrow(() => countSaves(photosFull, 1, now));
+  assert.throws(() => countSaves(spent(LIMITS.savesPer30Days), 1, now), /30 days/);
+  assert.doesNotThrow(() => checkRoom(photosFull, 1, now + 20 * 864e5));
   assert.throws(() => checkRoom({ ...emptyState(), photos: [{ size: LIMITS.totalBytes }] }, 1, now), /nearly full/);
+});
+
+test('a plan saved by the first version still opens', () => {
+  const saved = { version: 1, plan: cleanPlan(sample), photos: [{ id: 'p', on: 'one' }], uploads: { '2030-02-01': 2 } };
+  assert.deepEqual(upgrade(saved), { version: 1, plan: saved.plan, photos: saved.photos, comments: [], saves: { '2030-02-01': 6 } });
+});
+
+test('the built-in example is a valid plan', async () => {
+  const example = JSON.parse(await readFile(new URL('../public/example.json', import.meta.url)));
+  assert.deepEqual(cleanPlan(example).events.map((event) => event.title), ['Mehendi', 'Haldi', 'Sangeet', 'Wedding']);
 });

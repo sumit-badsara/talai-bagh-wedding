@@ -4,6 +4,9 @@ import { UserError } from './plan.js';
 export const json = (body, status = 200, headers = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
+// What the page needs of the saved document.
+export const view = ({ plan, photos, comments }) => ({ plan, photos, comments });
+
 // Wraps a handler with the login check and plain error messages. Every route
 // checks the login itself, right beside the code that reads the data.
 export const route = (handler, { open = false } = {}) => async (request) => {

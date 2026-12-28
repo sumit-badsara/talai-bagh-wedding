@@ -1,8 +1,7 @@
-import { json, route } from '../lib/http.js';
-import { cleanPlan, UserError, withPlan } from '../lib/plan.js';
+import { withPlan } from '../lib/edits.js';
+import { json, route, view } from '../lib/http.js';
+import { cleanPlan, countSaves, UserError } from '../lib/plan.js';
 import { readState, updateState } from '../lib/store.js';
-
-const view = ({ plan, photos }) => ({ plan, photos });
 
 export const GET = route(async () => json(view(await readState())));
 
@@ -16,5 +15,5 @@ export const PUT = route(async (request) => {
     throw new UserError("That file isn't a planner file.");
   }
   const plan = cleanPlan(input);
-  return json(view(await updateState((state) => withPlan(state, plan))));
+  return json(view(await updateState((state) => countSaves(withPlan(state, plan)))));
 });

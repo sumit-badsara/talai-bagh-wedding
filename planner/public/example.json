@@ -1,0 +1,343 @@
+{
+ "title": "Wedding plan",
+ "events": [
+  {
+   "id": "mehendi",
+   "title": "Mehendi",
+   "accent": "#c4576f",
+   "when": "For example: afternoon, about 4 hours",
+   "intro": "The bride’s mehendi sets the length, so she usually starts before the guests arrive.",
+   "steps": [
+    {
+     "id": "mehendi-final-check",
+     "time": "",
+     "title": "Final check",
+     "what": "Seats, sound, shade and artists are in place.",
+     "check": "Give the artist the bride’s design references before the day."
+    },
+    {
+     "id": "mehendi-brides-entry",
+     "time": "",
+     "title": "Bride’s entry",
+     "what": "She walks in with sisters and friends, often to a song.",
+     "check": "Choose the song, and who walks with her."
+    },
+    {
+     "id": "mehendi-brides-mehendi-begins",
+     "time": "",
+     "title": "Bride’s mehendi begins",
+     "what": "Hands first, then feet.",
+     "check": "A seat with back support, and one helper for water, food and phone."
+    },
+    {
+     "id": "mehendi-guest-entry-gate-and-signage",
+     "time": "",
+     "title": "Guest entry: gate and signage",
+     "what": "Guests get a welcome drink, and often a gajra or bangles.",
+     "check": ""
+    },
+    {
+     "id": "mehendi-guest-mehendi-stations",
+     "time": "",
+     "title": "Guest mehendi stations",
+     "what": "Small designs, done in turns.",
+     "check": "A token list lets people eat and dance while they wait."
+    },
+    {
+     "id": "mehendi-events-on-stage",
+     "time": "",
+     "title": "Songs and dances",
+     "what": "Dholak and wedding songs, games and short family dances.",
+     "check": "Keep the dance patch where the bride can see it."
+    },
+    {
+     "id": "mehendi-bride-finishes",
+     "time": "",
+     "title": "Bride finishes",
+     "what": "Photos of her hands, and the hunt for the groom’s name in the design.",
+     "check": ""
+    },
+    {
+     "id": "mehendi-wrap-up",
+     "time": "",
+     "title": "Wrap-up",
+     "what": "Favours, tea, and guests leave.",
+     "check": ""
+    }
+   ],
+   "notes": [
+    {
+     "title": "Family choices",
+     "items": [
+      "Whether the groom and his side join, or hold their own.",
+      "Whether the groom has a small design too."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haldi",
+   "title": "Haldi",
+   "accent": "#c9820f",
+   "when": "For example: morning, about 3 hours",
+   "intro": "Haldi builds to two moments: the couple’s entry and the flower shower.",
+   "steps": [
+    {
+     "id": "haldi-final-check",
+     "time": "",
+     "title": "Final check",
+     "what": "Haldi paste, towels, sound and props are in place.",
+     "check": "Test the paste on the couple’s skin a few days before."
+    },
+    {
+     "id": "haldi-main-entry-entry-gate-and-signage",
+     "time": "",
+     "title": "Main entry: entry gate and signage",
+     "what": "Guests get a drink, and often a yellow dupatta, stole or flower band.",
+     "check": ""
+    },
+    {
+     "id": "haldi-photobooth-and-side-decorations",
+     "time": "",
+     "title": "Photobooth and side decorations",
+     "what": "Guests take photos on the way in.",
+     "check": "Keep the booth off the entry path."
+    },
+    {
+     "id": "haldi-guests-form-a-passage",
+     "time": "",
+     "title": "Guests form a passage",
+     "what": "Family and friends line both sides.",
+     "check": "Leave a lane about 2 metres wide."
+    },
+    {
+     "id": "haldi-bride-and-groom-entry-with-a-prop-such-as-colour-s",
+     "time": "",
+     "title": "Bride and groom entry",
+     "what": "They walk through the passage, with petals or another prop.",
+     "check": "Anything that smokes or fires is for trained crew, away from fabric and balloons."
+    },
+    {
+     "id": "haldi-both-sit-on-their-spots",
+     "time": "",
+     "title": "Both sit on their spots",
+     "what": "The couple take their seats in front of the backdrop.",
+     "check": "A low step helps elders reach them."
+    },
+    {
+     "id": "haldi-haldi-is-applied",
+     "time": "",
+     "title": "Haldi is applied",
+     "what": "Elders usually go first, then family, then friends.",
+     "check": "Call people up in small groups."
+    },
+    {
+     "id": "haldi-flowers-at-the-spots-the-flower-shower-or-phoolon",
+     "time": "",
+     "title": "Flower shower",
+     "what": "Everyone throws petals together.",
+     "check": "Agree the amount of petals with the decorator."
+    },
+    {
+     "id": "haldi-wrap-up",
+     "time": "",
+     "title": "Wrap-up",
+     "what": "The couple leaves to wash, and guests move to lunch.",
+     "check": ""
+    }
+   ],
+   "notes": [
+    {
+     "title": "Family choices",
+     "items": [
+      "Bride and groom together, or a separate haldi for each side.",
+      "Who applies first."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sangeet",
+   "title": "Sangeet",
+   "accent": "#3f5a94",
+   "when": "For example: evening, about 4 hours",
+   "intro": "Work back from the time when loud music has to stop.",
+   "steps": [
+    {
+     "id": "sangeet-technical-run",
+     "time": "",
+     "title": "Technical run",
+     "what": "Every act checks its track, entry side and lights.",
+     "check": "One person holds all the songs and cues them."
+    },
+    {
+     "id": "sangeet-guest-entry-gate-and-signage",
+     "time": "",
+     "title": "Guest entry: gate and signage",
+     "what": "Guests arrive, take photos and find their seats.",
+     "check": ""
+    },
+    {
+     "id": "sangeet-welcome-drinks-and-starters",
+     "time": "",
+     "title": "Welcome drinks and starters",
+     "what": "Served while people gather.",
+     "check": ""
+    },
+    {
+     "id": "sangeet-couples-entry",
+     "time": "",
+     "title": "Couple’s entry",
+     "what": "They walk or dance down the passage.",
+     "check": "Choose the song and any effect."
+    },
+    {
+     "id": "sangeet-opening",
+     "time": "",
+     "title": "Opening",
+     "what": "The host welcomes both families, often with a lamp lighting.",
+     "check": "Keep it to 5 minutes."
+    },
+    {
+     "id": "sangeet-family-performances",
+     "time": "",
+     "title": "Family performances",
+     "what": "The two sides usually alternate.",
+     "check": "Ten acts of 4 minutes, with gaps, take about an hour."
+    },
+    {
+     "id": "sangeet-couples-video-and-couples-dance",
+     "time": "",
+     "title": "Couple’s video and couple’s dance",
+     "what": "",
+     "check": ""
+    },
+    {
+     "id": "sangeet-everyone-on-the-floor",
+     "time": "",
+     "title": "Everyone on the floor",
+     "what": "The DJ takes over and dinner opens.",
+     "check": ""
+    },
+    {
+     "id": "sangeet-wrap-up",
+     "time": "",
+     "title": "Wrap-up",
+     "what": "Favours, transport and lost property.",
+     "check": ""
+    }
+   ],
+   "notes": [
+    {
+     "title": "Family choices",
+     "items": [
+      "Whether a ring exchange or cake is part of this evening.",
+      "A professional host, or a pair of cousins."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wedding",
+   "title": "Wedding",
+   "accent": "#96354a",
+   "when": "Set by the muhurat",
+   "intro": "The muhurat for the pheras decides this whole day.",
+   "steps": [
+    {
+     "id": "wedding-morning-rituals",
+     "time": "",
+     "title": "Morning rituals",
+     "what": "Family rituals on each side. These vary most by community.",
+     "check": "Ask both families for their list."
+    },
+    {
+     "id": "wedding-getting-ready",
+     "time": "",
+     "title": "Getting ready",
+     "what": "Bride’s make-up, and safa tying for the groom’s side.",
+     "check": ""
+    },
+    {
+     "id": "wedding-baraat",
+     "time": "",
+     "title": "Baraat",
+     "what": "The groom arrives with his family, a band or dhol.",
+     "check": "Check what permission the music needs."
+    },
+    {
+     "id": "wedding-milni-and-welcome",
+     "time": "",
+     "title": "Milni and welcome",
+     "what": "Families meet with garlands, and the groom is welcomed.",
+     "check": ""
+    },
+    {
+     "id": "wedding-groom-on-stage",
+     "time": "",
+     "title": "Groom on stage",
+     "what": "He waits with his family.",
+     "check": ""
+    },
+    {
+     "id": "wedding-brides-entry",
+     "time": "",
+     "title": "Bride’s entry",
+     "what": "She walks in, often under a flower canopy held by brothers or cousins.",
+     "check": "Rehearse the walk, and choose the song."
+    },
+    {
+     "id": "wedding-varmala",
+     "time": "",
+     "title": "Varmala",
+     "what": "The couple exchange garlands.",
+     "check": "Name one person to hold the garlands."
+    },
+    {
+     "id": "wedding-pheras",
+     "time": "",
+     "title": "Pheras",
+     "what": "Kanyadaan, the sacred fire, pheras, sindoor and mangalsutra. Order and names vary by community.",
+     "check": "Keep an extinguisher and a named person beside the fire."
+    },
+    {
+     "id": "wedding-reception-on-stage",
+     "time": "",
+     "title": "Reception on stage",
+     "what": "Blessings, gifts and group photos.",
+     "check": "Work from a list of family groups."
+    },
+    {
+     "id": "wedding-dinner",
+     "time": "",
+     "title": "Dinner",
+     "what": "Guests eat, and the couple usually eat last with family.",
+     "check": ""
+    },
+    {
+     "id": "wedding-vidaai",
+     "time": "",
+     "title": "Vidaai",
+     "what": "The bride leaves with the groom.",
+     "check": "Have the car at the gate and her bags loaded."
+    },
+    {
+     "id": "wedding-wrap-up",
+     "time": "",
+     "title": "Wrap-up",
+     "what": "Vendors clear, and the family collects gifts and jewellery.",
+     "check": ""
+    }
+   ],
+   "notes": [
+    {
+     "title": "Family choices",
+     "items": [
+      "Pheras before the reception, or after it.",
+      "Which rituals each side needs, and in which order."
+     ]
+    }
+   ]
+  }
+ ]
+}
