@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { BlobNotFoundError, BlobPreconditionFailedError, del, get, head, put } from '@vercel/blob';
-import { emptyState, UserError } from './plan.js';
+import { emptyState, upgrade, UserError } from './plan.js';
 
 const PLAN = 'planner/plan.json';
 const photoPath = (id, size) => `planner/photos/${id}-${size}.jpg`;
@@ -87,7 +87,9 @@ function store() {
   throw new UserError("Photo storage isn't connected yet. In Vercel, create a private Blob store, connect it to this project, then redeploy.", 503);
 }
 
-export const readState = async () => (await store().readPlan()) ?? emptyState();
+const current = (saved) => (saved ? upgrade(saved) : emptyState());
+
+export const readState = async () => current(await store().readPlan());
 
 // Two people can save at once. The write only lands on the version it was made
 // from; otherwise it is redone on the newer one, so nobody's photo is lost.
@@ -95,7 +97,7 @@ export async function updateState(change) {
   const target = store();
   for (let attempt = 0; attempt < 8; attempt++) {
     const tag = await target.planTag();
-    const next = change((tag && (await target.readPlan())) || emptyState());
+    const next = change(current(tag && (await target.readPlan())));
     try {
       await target.writePlan(next, tag);
       return next;

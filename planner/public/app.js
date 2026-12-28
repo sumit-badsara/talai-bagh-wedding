@@ -1,36 +1,16 @@
+import { h, icon } from './dom.js';
 import { prepare } from './photos.js';
+import { editor, rich } from './write.js';
 
 const app = document.querySelector('#app');
 const tray = document.querySelector('#tray');
 const viewer = document.querySelector('#viewer');
 const wide = matchMedia('(min-width: 940px)');
 
-let state = { plan: null, photos: [] };
+const empty = { plan: null, photos: [], comments: [] };
+let state = empty;
 
 // ---- small helpers -------------------------------------------------------
-
-// Builds an element. Text always goes in as text, never as HTML.
-function h(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props ?? {})) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'style') node.style.cssText = value;
-    else node.setAttribute(key, value === true ? '' : value);
-  }
-  node.append(...children.flat(3).filter((child) => child !== null && child !== undefined && child !== false && child !== ''));
-  return node;
-}
-
-function icon(name) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'icon');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `#i-${name}`);
-  svg.append(use);
-  return svg;
-}
 
 class Problem extends Error {}
 
@@ -55,6 +35,8 @@ const longDate = (date) =>
   date
     ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
     : '';
+const longDateTime = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+const commentsOn = (id) => state.comments.filter((comment) => comment.on === id);
 const photosOn = (id) => state.photos.filter((photo) => photo.on === id);
 const src = (photo, size) => `/api/photo?id=${photo.id}&size=${size}`;
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -116,7 +98,9 @@ async function load() {
 
 async function signOut() {
   await api('/api/login', { method: 'DELETE' }).catch(() => {});
-  state = { plan: null, photos: [] };
+  state = empty;
+  editing = null;
+  composers.clear();
   showLogin();
 }
 
@@ -131,16 +115,243 @@ function planPicker(label, className) {
       const [file] = input.files;
       input.value = '';
       if (!file) return;
-      if (state.plan && !confirm('Replace the text of the plan with this file? Photos stay where they are.')) return;
-      try {
-        state = await api('/api/plan', { method: 'PUT', body: await file.text() });
-        render();
-      } catch (error) {
-        alert(error.message);
-      }
+      if (state.plan && !confirm('Load this file? Its text replaces the text nobody has changed here. Your own edits, comments and photos stay.')) return;
+      await loadPlan(await file.text());
     },
   });
   return h('label', { class: className }, input, label);
+}
+
+async function loadPlan(body) {
+  try {
+    state = await api('/api/plan', { method: 'PUT', body });
+    render();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function loadExample(event) {
+  event.target.disabled = true;
+  await loadPlan(await fetch('/example.json').then((answer) => answer.text()));
+  event.target.disabled = false;
+}
+
+// ---- editing -------------------------------------------------------------
+
+// One form is open at a time. Forms and half-written comments are kept as they
+// are when the page redraws around them, so nothing typed is lost.
+let editing = null;
+const composers = new Map();
+
+const save = async (change) => (state = await api('/api/edit', { method: 'POST', body: JSON.stringify(change) }));
+
+const line = (name, label, value = '', props = {}) => {
+  const input = h('input', { name, autocomplete: 'off', ...props });
+  input.value = value;
+  return h('label', { class: 'field' }, h('span', { class: 'field-name' }, label), input);
+};
+
+const values = (form) => Object.fromEntries(new FormData(form));
+
+function redrawPage() {
+  const [top, panelTop] = [scrollY, app.querySelector('.panel')?.scrollTop ?? 0];
+  render();
+  scrollTo(0, top);
+  app.querySelector('.panel')?.scrollTo(0, panelTop);
+}
+
+function openForm(key, build) {
+  if (editing?.dirty() && !confirm('You have changes that are not saved. Leave them?')) return;
+  editing = { key, ...build() };
+  redrawPage();
+  if (wide.matches) editing.form.querySelector('input, textarea')?.focus({ preventScroll: true });
+  editing.form.scrollIntoView({ block: wide.matches ? 'nearest' : 'start' });
+}
+
+const closeForm = () => {
+  editing = null;
+  redrawPage();
+};
+
+// "read" turns the form into the change to send, or null when nothing changed.
+function makeForm(content, read, { label = 'Save', remove } = {}) {
+  const message = h('p', { class: 'error', role: 'alert' });
+  const button = h('button', { class: 'button solid' }, label);
+  const run = async (change) => {
+    button.disabled = true;
+    message.textContent = '';
+    try {
+      await save(change);
+      closeForm();
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+    }
+  };
+  const form = h(
+    'form',
+    {
+      class: 'editor',
+      onsubmit: (event) => {
+        event.preventDefault();
+        const change = read(form);
+        if (change) run(change);
+        else closeForm();
+      },
+    },
+    content,
+    message,
+    h('div', { class: 'actions' }, button, h('button', { class: 'button', type: 'button', onclick: closeForm }, 'Cancel'), remove && h('button', { class: 'link', type: 'button', onclick: () => confirm(remove.ask) && run(remove.change) }, remove.label)),
+  );
+  const start = JSON.stringify([...new FormData(form)]);
+  return { form, dirty: () => JSON.stringify([...new FormData(form)]) !== start };
+}
+
+const STEP_FIELDS = ['title', 'time', 'what', 'decor', 'check'];
+
+function stepForm(event, step) {
+  const others = event.steps.filter((other) => other !== step);
+  const before = step ? (event.steps[event.steps.indexOf(step) - 1]?.id ?? '') : (event.steps.at(-1)?.id ?? '');
+  const after = h('select', { name: 'after' }, h('option', { value: '' }, 'Nothing, it comes first'), others.map((other) => h('option', { value: other.id }, [other.time, other.title].filter(Boolean).join(' · '))));
+  after.value = before;
+  return makeForm(
+    [
+      h('div', { class: 'pair' }, line('title', 'Moment', step?.title, { required: true, maxlength: 200 }), line('time', 'Time', step?.time, { maxlength: 60, placeholder: 'e.g. 10:30 AM' })),
+      editor({ name: 'what', label: 'What happens', value: step?.what }),
+      editor({ name: 'decor', label: 'Decor', value: step?.decor }),
+      editor({ name: 'check', label: 'Suggestions and checks', value: step?.check }),
+      h('label', { class: 'field' }, h('span', { class: 'field-name' }, 'Comes after'), after),
+    ],
+    (form) => {
+      const now = values(form);
+      if (!step) return { do: 'addStep', event: event.id, after: now.after, fields: Object.fromEntries(STEP_FIELDS.map((name) => [name, now[name]])) };
+      const fields = changed(now, step, STEP_FIELDS);
+      if (!Object.keys(fields).length && now.after === before) return null;
+      return { do: 'editStep', id: step.id, fields, ...(now.after !== before && { after: now.after }) };
+    },
+    step
+      ? { remove: { label: 'Remove this moment', ask: `Remove "${step.title}"? Its photos and comments move to ${event.title}.`, change: { do: 'removeStep', id: step.id } } }
+      : { label: 'Add moment' },
+  );
+}
+
+// Browsers send line breaks as \r\n in forms; the plan keeps plain \n.
+const tidy = (text) => (text ?? '').replace(/\r\n/g, '\n').trim();
+const changed = (now, old, names) => Object.fromEntries(names.filter((name) => tidy(now[name]) !== tidy(old[name])).map((name) => [name, tidy(now[name])]));
+
+const EVENT_FIELDS = ['title', 'date', 'place', 'when', 'look', 'alert', 'intro'];
+
+function eventForm(event) {
+  const asText = (note) => (note.items.length > 1 ? note.items.map((item) => `- ${item}`).join('\n') : (note.items[0] ?? ''));
+  const noteFields = (note = { title: '', items: [] }) => h('fieldset', { class: 'note' }, line('note-title', 'Section title', note.title, { maxlength: 200 }), editor({ name: 'note-text', label: 'Text', value: asText(note), max: 20000 }));
+  const notes = h('div', { class: 'note-list' }, event.notes.map(noteFields));
+  const readNotes = (data) => {
+    const texts = data.getAll('note-text');
+    return data.getAll('note-title').map((title, i) => ({
+      title: tidy(title),
+      items: tidy(texts[i]).split('\n').map((item) => item.replace(/^\s*[-•]\s+/, '').trim()).filter(Boolean),
+    })).filter((note) => note.title || note.items.length);
+  };
+  return makeForm(
+    [
+      h('div', { class: 'pair' }, line('title', 'Event', event.title, { required: true, maxlength: 120 }), line('date', 'Date', event.date, { type: 'date' })),
+      h('div', { class: 'pair' }, line('place', 'Place', event.place, { maxlength: 200 }), line('when', 'Time', event.when, { maxlength: 200 })),
+      line('look', 'Look', event.look, { maxlength: 400 }),
+      editor({ name: 'alert', label: 'Highlighted note', value: event.alert, max: 1000 }),
+      editor({ name: 'intro', label: 'About this event', value: event.intro, max: 2000 }),
+      h('p', { class: 'field-name' }, 'Sections beside the timeline'),
+      notes,
+      h('button', { class: 'button', type: 'button', onclick: () => notes.append(noteFields()) }, icon('plus'), 'Add a section'),
+      h('p', { class: 'quiet' }, 'Empty a section to remove it.'),
+    ],
+    (form) => {
+      const data = new FormData(form);
+      const fields = changed(values(form), event, EVENT_FIELDS);
+      const sections = readNotes(data);
+      if (JSON.stringify(sections) !== JSON.stringify(event.notes)) fields.notes = sections;
+      return Object.keys(fields).length ? { do: 'editEvent', id: event.id, fields } : null;
+    },
+  );
+}
+
+const editButton = (key, build, label = 'Edit') => h('button', { class: 'button', onclick: () => openForm(key, build) }, label);
+const openHere = (key) => (editing?.key === key ? editing.form : null);
+
+function addMoment(event) {
+  const key = `new-${event.id}`;
+  return h('div', { class: 'add-moment' }, openHere(key) ?? h('button', { class: 'button', onclick: () => openForm(key, () => stepForm(event)) }, icon('plus'), 'Add a moment'));
+}
+
+// ---- comments ------------------------------------------------------------
+
+function composer(id) {
+  if (composers.has(id)) return composers.get(id);
+  const message = h('p', { class: 'error', role: 'alert' });
+  const button = h('button', { class: 'button' }, 'Save comment');
+  const form = h(
+    'form',
+    {
+      class: 'composer',
+      onsubmit: async (event) => {
+        event.preventDefault();
+        const text = tidy(form.elements.text.value);
+        if (!text) return form.elements.text.focus();
+        button.disabled = true;
+        message.textContent = '';
+        try {
+          await save({ do: 'addComment', on: id, text });
+          composers.delete(id);
+          refreshComments(id);
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      },
+    },
+    editor({ name: 'text', label: `Comment on ${targetTitle(id)}`, hideLabel: true, placeholder: 'Write a comment, idea or decision…', max: 5000 }),
+    message,
+    button,
+  );
+  composers.set(id, form);
+  return form;
+}
+
+const comment = (item) => {
+  const key = `comment-${item.id}`;
+  const open = openHere(key);
+  if (open) return h('li', {}, open);
+  const build = () =>
+    makeForm(editor({ name: 'text', label: 'Comment', hideLabel: true, value: item.text, max: 5000 }), (form) => {
+      const text = tidy(values(form).text);
+      return text === item.text ? null : { do: 'editComment', id: item.id, text };
+    }, { remove: { label: 'Remove comment', ask: 'Remove this comment for everyone?', change: { do: 'removeComment', id: item.id } } });
+  return h('li', {}, rich(item.text), h('p', { class: 'stamp' }, longDateTime(item.at), item.edited && ' · edited', h('button', { class: 'link', 'aria-label': 'Edit this comment', onclick: () => openForm(key, build) }, 'Edit')));
+};
+
+// "ready" shows the editor straight away; otherwise a button opens it.
+function comments(id, ready) {
+  const items = commentsOn(id);
+  const show = ready || composers.has(id);
+  return h(
+    'section',
+    { class: 'comments', 'data-comments': id, 'data-ready': ready },
+    h('h4', {}, 'Comments'),
+    items.length > 0 && h('ul', { class: 'comment-list' }, items.map(comment)),
+    show
+      ? composer(id)
+      : h('button', { class: 'button', 'aria-label': `Add a comment to ${targetTitle(id)}`, onclick: () => (composer(id), refreshComments(id), composer(id).elements.text.focus()) }, icon('plus'), 'Add a comment'),
+  );
+}
+
+const tally = (id) => {
+  const n = commentsOn(id).length;
+  return h('span', { class: 'tally', 'data-tally': id, hidden: !n }, plural(n, 'comment'));
+};
+
+function refreshComments(id) {
+  for (const node of document.querySelectorAll(`[data-comments="${CSS.escape(id)}"]`)) node.replaceWith(comments(id, 'ready' in node.dataset));
+  for (const node of document.querySelectorAll(`[data-tally="${CSS.escape(id)}"]`)) node.replaceWith(tally(id));
 }
 
 // ---- photos --------------------------------------------------------------
@@ -238,7 +449,8 @@ async function upload(id, files) {
 }
 
 addEventListener('beforeunload', (event) => {
-  if (working) event.preventDefault();
+  const typed = [...composers.values()].some((form) => form.elements.text.value.trim());
+  if (working || typed || editing?.dirty()) event.preventDefault();
 });
 
 // ---- one photo, large ----------------------------------------------------
@@ -299,17 +511,27 @@ function header(current) {
   return h('header', { class: 'top' }, h('nav', { 'aria-label': 'Events' }, link('#/', 'Timeline'), state.plan.events.map((event) => link(`#/${event.id}`, event.title, event))));
 }
 
-const footer = () => h('footer', {}, planPicker('Replace the plan from a file', 'link'), h('button', { class: 'link', onclick: signOut }, 'Sign out'));
+const footer = () => h('footer', {}, planPicker('Load a plan file', 'link'), h('button', { class: 'link', onclick: signOut }, 'Sign out'));
 
-const block = (title, text) => text && h('div', { class: 'block' }, h('h4', {}, title), h('p', {}, text));
+const block = (title, text) => text && h('div', { class: 'block' }, h('h4', {}, title), rich(text));
 
-const details = (step) => [block('What happens', step.what), block('Decor', step.decor), block('Suggestions and checks', step.check)];
+// Everything about one moment: its text or the form to change it, then the
+// comments and photos people have added.
+function moment(event, step, { heading, ready }) {
+  const key = `step-${step.id}`;
+  const form = openHere(key);
+  return [
+    form ?? [heading, block('What happens', step.what), block('Decor', step.decor), block('Suggestions and checks', step.check), editButton(key, () => stepForm(event, step), 'Edit this moment')],
+    comments(step.id, ready),
+    h('section', { class: 'pictures' }, h('h4', {}, 'Photos'), grid(step.id)),
+  ];
+}
 
 function facts(event) {
   return [
     h('p', { class: 'when' }, [longDate(event.date), event.place].filter(Boolean).join(' · ')),
     event.when && h('p', { class: 'hours' }, event.when),
-    event.alert && h('p', { class: 'alert' }, event.alert),
+    event.alert && h('div', { class: 'alert' }, rich(event.alert)),
   ];
 }
 
@@ -322,10 +544,7 @@ function timeline() {
   const rows = new Map();
 
   const body = (event, step, heading) => [
-    heading && h('p', { class: 'when' }, [event.title, step.time].filter(Boolean).join(' · ')),
-    heading && h('h3', {}, step.title),
-    details(step),
-    grid(step.id),
+    moment(event, step, { ready: true, heading: heading && [h('p', { class: 'when' }, [event.title, step.time].filter(Boolean).join(' · ')), h('h3', {}, step.title)] }),
     h('a', { class: 'link', href: `#/${event.id}` }, `Everything for ${event.title}`),
   ];
 
@@ -350,7 +569,7 @@ function timeline() {
 
   const row = (event, step) => {
     const inline = h('div', { class: 'inline' });
-    const button = h('button', { class: 'moment', onclick: () => choose(step.id) }, step.time && h('span', { class: 'time' }, step.time), h('span', { class: 'name' }, step.title));
+    const button = h('button', { class: 'moment', onclick: () => choose(step.id) }, step.time && h('span', { class: 'time' }, step.time), h('span', { class: 'name' }, step.title, tally(step.id)));
     const node = h('li', {}, button, strip(step.id), inline);
     rows.set(step.id, { event, step, row: node, button, inline });
     return node;
@@ -364,6 +583,7 @@ function timeline() {
       facts(event),
       strip(event.id),
       h('ol', { class: 'rail' }, event.steps.map((step) => row(event, step))),
+      addMoment(event),
     ),
   );
 
@@ -379,18 +599,24 @@ function timeline() {
 }
 
 function eventPage(event) {
+  const key = `event-${event.id}`;
+  const form = openHere(key);
   return h(
     'main',
     { class: 'page', style: accent(event) },
-    h('div', { class: 'intro' }, h('h1', {}, event.title), facts(event), event.look && h('p', { class: 'look' }, event.look), event.intro && h('p', {}, event.intro)),
-    h('section', { class: 'general' }, h('h2', {}, 'Photos for the whole event'), grid(event.id)),
     h(
-      'ol',
-      { class: 'rail full' },
-      event.steps.map((step) => h('li', {}, step.time && h('p', { class: 'time' }, step.time), h('h3', {}, step.title), details(step), grid(step.id))),
+      'div',
+      { class: 'intro' },
+      form ?? [h('h1', {}, event.title), facts(event), event.look && h('p', { class: 'look' }, event.look), event.intro && rich(event.intro), h('div', { class: 'actions' }, editButton(key, () => eventForm(event), 'Edit event details'))],
     ),
-    event.notes.length > 0 &&
-      h('div', { class: 'notes' }, event.notes.map((note) => h('section', {}, h('h2', {}, note.title), note.items.length === 1 ? h('p', {}, note.items[0]) : h('ul', {}, note.items.map((item) => h('li', {}, item)))))),
+    h('section', { class: 'general' }, h('h2', {}, 'For the whole event'), comments(event.id), h('section', { class: 'pictures' }, h('h4', {}, 'Photos'), grid(event.id))),
+    h(
+      'div',
+      { class: 'moments' },
+      h('ol', { class: 'rail full' }, event.steps.map((step) => h('li', {}, moment(event, step, { heading: [step.time && h('p', { class: 'time' }, step.time), h('h3', {}, step.title)] })))),
+      addMoment(event),
+    ),
+    event.notes.length > 0 && h('div', { class: 'notes' }, event.notes.map((note) => h('section', {}, note.title && h('h2', {}, note.title), note.items.length === 1 ? rich(note.items[0]) : h('ul', {}, note.items.map((item) => h('li', {}, rich(item))))))),
   );
 }
 
@@ -401,7 +627,7 @@ function render() {
   if (!state.plan) {
     document.title = 'Wedding planner';
     app.replaceChildren(
-      h('div', { class: 'gate' }, h('h1', {}, 'Nothing here yet'), h('p', {}, 'Choose the plan file to fill in the events. You only need to do this once.'), planPicker('Choose the plan file', 'button solid'), h('button', { class: 'link', onclick: signOut }, 'Sign out')),
+      h('div', { class: 'gate' }, h('h1', {}, 'Nothing here yet'), h('p', {}, 'Start from an example flow for each event, or from a plan file. Either way you can change every word of it here.'), h('button', { class: 'button solid', onclick: loadExample }, 'Start from the example'), planPicker('Choose a plan file', 'button'), h('button', { class: 'link', onclick: signOut }, 'Sign out')),
     );
     return;
   }

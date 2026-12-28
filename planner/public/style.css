@@ -27,6 +27,7 @@ a { color:inherit; }
 .loading,.quiet { color:var(--soft); }
 .loading { padding:30vh 24px; text-align:center; }
 .error { color:#a3302b; font-weight:600; }
+.error:empty { display:none; }
 @media (prefers-color-scheme: dark) { .error { color:#ff9d92; } }
 
 /* buttons */
@@ -96,13 +97,44 @@ footer { max-width:1180px; margin:0 auto; padding:24px 20px 96px; display:flex; 
 .thumb img { display:block; width:100%; height:100%; object-fit:cover; }
 .grid .thumb { aspect-ratio:1; }
 
+/* what people write */
+.rich { max-width:65ch; overflow-wrap:anywhere; display:grid; gap:8px; }
+.rich ul { padding-left:1.1em; list-style:disc; }
+.comments,.pictures { display:grid; gap:10px; justify-items:start; width:100%; }
+.comments h4,.pictures h4 { font-size:.88rem; font-weight:700; color:color-mix(in srgb,var(--mark) 72%,var(--ink)); }
+.comment-list { list-style:none; padding:0; display:grid; gap:10px; width:100%; }
+.comment-list > li { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px 2px; }
+.comment-list > li:has(form) { padding-bottom:12px; }
+.stamp { display:flex; align-items:center; gap:4px; color:var(--soft); font-size:.88rem; }
+.stamp .link { margin-left:auto; padding-left:16px; }
+.tally { display:block; font-weight:400; font-size:.88rem; color:var(--soft); }
+.composer,.editor { display:grid; gap:12px; justify-items:start; width:100%; }
+.editor { gap:16px; scroll-margin:72px 0 24px; }
+.field { display:grid; gap:6px; width:100%; min-width:0; }
+.field-top { display:flex; align-items:end; justify-content:space-between; gap:8px; }
+.field-name { font-weight:600; font-size:.92rem; }
+.field input,.field select,.field textarea { width:100%; min-width:0; min-height:46px; padding:10px 12px; font:inherit; font-size:1rem; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; }
+.field textarea { resize:vertical; field-sizing:content; min-height:92px; max-height:60vh; line-height:1.5; }
+.field ::placeholder { color:var(--soft); opacity:1; }
+.tools { display:flex; gap:4px; }
+.tool { width:40px; height:36px; display:grid; place-items:center; border-radius:8px; border:1px solid var(--line); background:var(--card); }
+.tool.strong { font-weight:700; }
+.tool:hover { border-color:var(--mark); }
+.pair { display:grid; gap:16px; width:100%; }
+@media (min-width:560px) { .pair { grid-template-columns:3fr 2fr; } }
+.note { border:0; padding:0 0 0 14px; margin:0; border-left:2px solid var(--line); display:grid; gap:10px; min-width:0; }
+.note-list { display:grid; gap:22px; width:100%; }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.add-moment { padding:8px 0 0 24px; }
+
 /* one event */
 .page { max-width:1180px; margin:0 auto; padding:32px 20px 0; }
 .intro { display:grid; gap:6px; max-width:65ch; }
+.intro .actions { margin-top:10px; }
 .look { font-family:var(--serif); font-style:italic; font-size:1.3rem; line-height:1.35; margin-top:8px; }
-.general { margin-top:28px; display:grid; gap:12px; }
+.general { margin-top:28px; display:grid; gap:18px; max-width:65ch; }
 .page h2 { font-size:1.6rem; }
-.rail.full > li { padding:12px 0 28px; display:grid; gap:12px; }
+.rail.full > li { padding:12px 0 36px; display:grid; gap:14px; justify-items:start; }
 .rail.full .time { margin-bottom:-10px; }
 .rail.full h3 { font-size:1.55rem; }
 .notes { display:grid; gap:28px; margin-top:16px; padding-top:28px; border-top:1px solid var(--line); }
@@ -129,7 +161,7 @@ progress { width:100%; height:8px; accent-color:var(--rose); }
 
 @media (min-width:940px) {
   .split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; align-items:start; }
-  .panel { display:grid; gap:18px; justify-items:start; position:sticky; top:52px; max-height:calc(100dvh - 52px); overflow:auto; padding:36px 4px 36px 0; }
+  .panel { display:grid; gap:18px; justify-items:start; position:sticky; top:52px; max-height:calc(100dvh - 52px); overflow:auto; padding:36px 4px; margin-left:-4px; }
   .panel h3 { font-size:2rem; }
   .inline { display:none; }
   .moment { padding-left:12px; }
