@@ -7,6 +7,7 @@ A single-page wedding invitation site for Pratibha & Sumit · 31 January 2027 ·
 - `favicon.svg` — flower tab icon
 - `songs/` — music for the bottom player (add `songs/1.mp3` … `songs/10.mp3`; optional)
 - `google-apps-script.gs` — the Apps Script behind the RSVP form **and** the guest wishes (not served; paste into the Sheet's Apps Script and deploy)
+- `planner/` — the family's private planning page (timeline, details, photos). A separate Vercel project with its own address; see `planner/README.md`. `.vercelignore` keeps it off this site
 
 Deployed with Vercel. The RSVP form posts to a Google Apps Script web app that appends responses to a Google Sheet.
 
